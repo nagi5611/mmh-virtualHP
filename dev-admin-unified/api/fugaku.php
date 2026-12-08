@@ -9,7 +9,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 $jsonPath = realpath(__DIR__ . '/../../data/fugaku.json');
 $filesDir = realpath(__DIR__ . '/../../development/fugaku/files');
 
-const FUGAKU_TYPES = ['simulation', 'paper'];
+const FUGAKU_TYPES = ['解析データ', '論文', '可視化', 'コード', 'simulation', 'paper'];
 
 const FUGAKU_FILE_EXTENSIONS = [
     'pdf', 'png', 'jpg', 'jpeg', 'webp', 'mp4', 'zip',
@@ -127,7 +127,7 @@ function delete_fugaku_file(?string $path): void {
 function build_fugaku_item_from_input(array $input, ?array $existing = null): array {
   $type = $input['type'] ?? ($existing['type'] ?? '');
   if (!in_array($type, FUGAKU_TYPES, true)) {
-      json_error('種別は simulation または paper を指定してください');
+      json_error('区分は解析データ、論文、可視化、コードのいずれかです');
   }
 
   $title = trim((string) ($input['title'] ?? ($existing['title'] ?? '')));
@@ -214,14 +214,33 @@ if ($method === 'GET') {
     json_success($items);
 }
 
-if ($method === 'POST' && empty($_POST['_method'])) {
-    $fields = build_fugaku_item_from_input($_POST);
-
-    if (!empty($_FILES['file'])) {
-        $fields['filePath'] = store_fugaku_upload($_FILES['file'], 'fugaku', FUGAKU_FILE_EXTENSIONS);
+/**
+ * 選択されたアップロードだけ返す。未選択は null。
+ */
+function uploaded_file(string $key): ?array {
+    if (!isset($_FILES[$key]) || !is_array($_FILES[$key])) {
+        return null;
     }
-    if (!empty($_FILES['thumbnail'])) {
-        $fields['thumbnailPath'] = store_fugaku_upload($_FILES['thumbnail'], 'thumb', FUGAKU_THUMB_EXTENSIONS);
+    $error = (int) ($_FILES[$key]['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($error === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($error !== UPLOAD_ERR_OK) {
+        json_error('ファイルアップロードエラー');
+    }
+    return $_FILES[$key];
+}
+
+if ($method === 'POST' && empty($_POST['_method'])) {
+    $uploaded = uploaded_file('file');
+    $thumb = uploaded_file('thumbnail');
+    $fields = build_fugaku_item_from_input($_POST, $uploaded ? ['filePath' => 'pending'] : null);
+
+    if ($uploaded) {
+        $fields['filePath'] = store_fugaku_upload($uploaded, 'fugaku', FUGAKU_FILE_EXTENSIONS);
+    }
+    if ($thumb) {
+        $fields['thumbnailPath'] = store_fugaku_upload($thumb, 'thumb', FUGAKU_THUMB_EXTENSIONS);
     }
 
     if ($fields['filePath'] === '' && $fields['externalUrl'] === '') {
@@ -273,15 +292,17 @@ if ($method === 'PUT' || ($method === 'POST' && !empty($_POST['_method']) && $_P
         json_error('成果物が見つかりません', 404);
     }
 
+    $uploaded = uploaded_file('file');
+    $thumb = uploaded_file('thumbnail');
     $fields = build_fugaku_item_from_input($input, $items[$index]);
 
-    if (!empty($_FILES['file'])) {
+    if ($uploaded) {
         delete_fugaku_file($items[$index]['filePath'] ?? null);
-        $fields['filePath'] = store_fugaku_upload($_FILES['file'], 'fugaku', FUGAKU_FILE_EXTENSIONS);
+        $fields['filePath'] = store_fugaku_upload($uploaded, 'fugaku', FUGAKU_FILE_EXTENSIONS);
     }
-    if (!empty($_FILES['thumbnail'])) {
+    if ($thumb) {
         delete_fugaku_file($items[$index]['thumbnailPath'] ?? null);
-        $fields['thumbnailPath'] = store_fugaku_upload($_FILES['thumbnail'], 'thumb', FUGAKU_THUMB_EXTENSIONS);
+        $fields['thumbnailPath'] = store_fugaku_upload($thumb, 'thumb', FUGAKU_THUMB_EXTENSIONS);
     }
 
     $items[$index] = array_merge($items[$index], $fields, [

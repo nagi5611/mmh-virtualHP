@@ -52,15 +52,25 @@
      * @returns {Category}
      */
     function resolveCategory(raw) {
+        const type = String(raw.type || '');
+        if (type === 'コード' || type === 'code') {
+            return 'コード';
+        }
+        if (type === '可視化' || type === 'viz') {
+            return '可視化';
+        }
+        if (type === '論文' || type === 'paper') {
+            return '論文';
+        }
+        if (type === '解析データ' || type === 'simulation') {
+            return '解析データ';
+        }
         const tags = Array.isArray(raw.tags) ? raw.tags.map(String) : [];
         if (tags.some(t => t.includes('コード') || t.toLowerCase().includes('code'))) {
             return 'コード';
         }
         if (tags.some(t => t.includes('可視化'))) {
             return '可視化';
-        }
-        if (raw.type === 'paper') {
-            return '論文';
         }
         return '解析データ';
     }
@@ -531,7 +541,7 @@
         });
         agree?.addEventListener('change', validate);
 
-        form?.addEventListener('submit', e => {
+        form?.addEventListener('submit', async e => {
             e.preventDefault();
             if (!current) {
                 return;
@@ -549,6 +559,22 @@
             }
             if (bad || !agree?.checked) {
                 return;
+            }
+            const record = {
+                name: nameIn.value.trim(),
+                email: mailIn.value.trim(),
+                itemId: current.id,
+                title: current.title,
+                filePath: current.filePath || '',
+            };
+            try {
+                await fetch('../../dev-admin-unified/api/fugaku-downloads.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(record),
+                });
+            } catch (err) {
+                console.error(err);
             }
             beginTransfer(current);
         });

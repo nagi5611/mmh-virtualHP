@@ -8,6 +8,7 @@ const state = {
     posters: [],
     models: [],
     fugaku: [],
+    fugakuDownloads: [],
     selectedItems: new Set(),
     searchTerm: '',
     filterValue: '',
@@ -137,8 +138,9 @@ function updateToolbar() {
             filterSelect.innerHTML += `<option value="${cat.value}">${cat.label}</option>`;
         });
     } else if (state.currentTab === 'fugaku') {
-        filterSelect.innerHTML += '<option value="simulation">シミュレーション</option>';
-        filterSelect.innerHTML += '<option value="paper">論文</option>';
+        ['解析データ', '論文', '可視化', 'コード'].forEach(cat => {
+            filterSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
+        });
     }
     
     // 一括削除ボタン表示
@@ -193,6 +195,14 @@ async function loadFugaku() {
     const response = await fetch('api/fugaku.php');
     const result = await response.json();
     state.fugaku = result.data || [];
+    try {
+        const logResponse = await fetch('api/fugaku-downloads.php');
+        const logResult = await logResponse.json();
+        state.fugakuDownloads = logResult.data || [];
+    } catch (error) {
+        state.fugakuDownloads = [];
+        console.error(error);
+    }
 }
 
 // カウント更新
@@ -446,11 +456,17 @@ function renderModels() {
 }
 
 function getFugakuTypeLabel(type) {
-    if (type === 'paper') {
+    if (type === 'paper' || type === '論文') {
         return '論文';
     }
-    if (type === 'simulation') {
-        return 'シミュレーション';
+    if (type === '可視化') {
+        return '可視化';
+    }
+    if (type === 'コード') {
+        return 'コード';
+    }
+    if (type === 'simulation' || type === '解析データ' || !type) {
+        return '解析データ';
     }
     return type;
 }
@@ -474,7 +490,7 @@ function renderFugaku() {
     }
 
     if (state.filterValue) {
-        items = items.filter(item => item.type === state.filterValue);
+        items = items.filter(item => getFugakuTypeLabel(item.type) === state.filterValue);
     }
 
     items.sort((a, b) => {
@@ -497,6 +513,10 @@ function renderFugaku() {
 
     grid.innerHTML = items.map(item => {
         const publishedBadge = item.published ? '' : '<span class="tag" style="background:#fef3c7;color:#92400e">非公開</span>';
+        const downloads = (state.fugakuDownloads || []).filter(row => Number(row.itemId) === Number(item.id));
+        const downloadList = downloads.length
+            ? `<ul class="item-meta" style="margin-top:8px;padding-left:1.2em;">${downloads.map(row => `<li>${escapeHtml(row.name || '')} / ${escapeHtml(row.email || '')} / ${escapeHtml(row.downloadedAt || '')} / ${escapeHtml(row.filePath || row.title || '')}</li>`).join('')}</ul>`
+            : '<p class="item-meta" style="margin-top:8px;">ダウンロード記録はありません</p>';
         return `
         <div class="item-card" data-id="${item.id}">
             <div class="item-card-header">
@@ -509,6 +529,7 @@ function renderFugaku() {
                     <div class="item-title">${escapeHtml(item.title)}</div>
                     <div class="item-meta">${escapeHtml(getFugakuTypeLabel(item.type))}${item.runDate ? ` | ${escapeHtml(item.runDate)}` : ''}</div>
                     ${item.summary ? `<p class="item-meta" style="margin-top:8px;">${escapeHtml(item.summary)}</p>` : ''}
+                    ${downloadList}
                     <div class="item-tags">
                         ${publishedBadge}
                         ${(item.tags || []).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
@@ -810,16 +831,19 @@ function getFormHTML(item = null) {
         `;
     } else if (state.currentTab === 'fugaku') {
         const isPublished = item ? item.published !== false : true;
+        const category = item ? getFugakuTypeLabel(item.type) : '解析データ';
         return `
             <div class="form-group">
-                <label class="form-label required">種別</label>
+                <label class="form-label required">区分</label>
                 <select class="form-select" name="type" required>
-                    <option value="simulation" ${item?.type === 'simulation' ? 'selected' : ''}>シミュレーション</option>
-                    <option value="paper" ${item?.type === 'paper' ? 'selected' : ''}>論文</option>
+                    <option value="解析データ" ${category === '解析データ' ? 'selected' : ''}>解析データ</option>
+                    <option value="論文" ${category === '論文' ? 'selected' : ''}>論文</option>
+                    <option value="可視化" ${category === '可視化' ? 'selected' : ''}>可視化</option>
+                    <option value="コード" ${category === 'コード' ? 'selected' : ''}>コード</option>
                 </select>
             </div>
             <div class="form-group">
-                <label class="form-label required">タイトル</label>
+                <label class="form-label required">成果物</label>
                 <input type="text" class="form-input" name="title" value="${escapeHtml(item?.title || '')}" required>
             </div>
             <div class="form-group">
@@ -827,15 +851,16 @@ function getFormHTML(item = null) {
                 <textarea class="form-textarea" name="summary">${escapeHtml(item?.summary || '')}</textarea>
             </div>
             <div class="form-group">
-                <label class="form-label">計算日（YYYY-MM-DD）</label>
+                <label class="form-label">更新日</label>
                 <input type="date" class="form-input" name="runDate" value="${escapeHtml(item?.runDate || '')}">
             </div>
             <div class="form-group">
                 <label class="form-label">シナリオ・メモ</label>
                 <textarea class="form-textarea" name="scenario">${escapeHtml(item?.scenario || '')}</textarea>
+                <p class="form-help">公開一覧では、成果物名の下に見出しなしで表示されます。</p>
             </div>
             <div class="form-group">
-                <label class="form-label ${item ? '' : ''}">成果物ファイル</label>
+                <label class="form-label">形式・容量</label>
                 <input type="file" class="form-input" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.zip">
                 ${item ? '<p class="form-help">変更しない場合は選択不要</p>' : '<p class="form-help">ファイルまたは外部URLのいずれかが必要です</p>'}
             </div>

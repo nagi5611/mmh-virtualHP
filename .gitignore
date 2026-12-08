@@ -1,5 +1,6 @@
 # 機密設定（本番用はサーバー上で配置）
 dev-admin-unified/config.php
+data/fugaku-downloads.json
 dev-admin-unified/gemini_config.php
 script/mailform/metair/admin/config/password.local.php
 script/mailform/test/admin/config/password.local.php
