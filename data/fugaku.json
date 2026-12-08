@@ -1,1 +1,192 @@
-[]
+[
+    {
+        "id": 1,
+        "order": 0,
+        "type": "解析データ",
+        "title": "prod01",
+        "summary": "",
+        "runDate": "2026-05-31",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod01.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod01.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3622.0,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 2,
+        "order": 1,
+        "type": "解析データ",
+        "title": "prod02",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod02.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod02.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 4790.9,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 3,
+        "order": 2,
+        "type": "解析データ",
+        "title": "prod03",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod03.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod03.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3508.4,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 4,
+        "order": 3,
+        "type": "解析データ",
+        "title": "prod04",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod04.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod04.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3545.7,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 5,
+        "order": 4,
+        "type": "解析データ",
+        "title": "prod05",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod05.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod05.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3566.9,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 6,
+        "order": 5,
+        "type": "解析データ",
+        "title": "prod06",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod06.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod06.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3478.6,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 7,
+        "order": 6,
+        "type": "解析データ",
+        "title": "prod07",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod07.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod07.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3599.8,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 8,
+        "order": 7,
+        "type": "解析データ",
+        "title": "prod08",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod08.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod08.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3520.7,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 9,
+        "order": 8,
+        "type": "解析データ",
+        "title": "prod09",
+        "summary": "",
+        "runDate": "2026-06-01",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod09.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod09.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3268.6,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 10,
+        "order": 9,
+        "type": "解析データ",
+        "title": "prod10",
+        "summary": "",
+        "runDate": "2026-06-02",
+        "scenario": "FDSシミュレーションのシミュレーションデータから移行",
+        "tags": [
+            "FDS"
+        ],
+        "filePath": "development/simulation/data/prod10.zip",
+        "externalUrl": "https://mmh-virtual.jp/development/simulation/data/prod10.zip",
+        "thumbnailPath": "",
+        "fileSizeMB": 3468.5,
+        "published": true,
+        "createdAt": "2026-12-09T03:50:00+09:00",
+        "updatedAt": "2026-12-09T03:50:00+09:00"
+    }
+]
