@@ -49,6 +49,15 @@
             line-height: 1.6;
             overflow-x: hidden;
         }
+
+        html {
+            overflow-x: clip;
+        }
+
+        main {
+            overflow-x: clip;
+            max-width: 100%;
+        }
         
         /* プリローダー */
         .preloader {
@@ -677,7 +686,10 @@
             position: relative;
             height: 600px;
             overflow: hidden;
+            overflow-x: clip;
             background: #000;
+            width: 100%;
+            max-width: 100%;
         }
         
         .slider-container.light-mode-hero {
@@ -2694,49 +2706,84 @@
                 flex-direction: column;
                 gap: 10px;
                 padding: 0 15px;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
+            .header-content > nav {
+                width: 100%;
+                max-width: 100%;
             }
             
             .logo {
-                font-size: 18px;
+                font-size: clamp(0.95rem, 4.2vw, 1.125rem);
                 text-align: center;
+                white-space: normal;
+                line-height: 1.35;
+                max-width: 100%;
+                word-break: auto-phrase;
             }
             
             /* モバイル版の英語版ヘッダーロゴ */
             html[lang="en"] .logo {
-                font-size: 16px;
+                font-size: clamp(0.8rem, 3.4vw, 1rem);
+                white-space: normal;
             }
             
             html[lang="en"] .header-content {
-                padding-left: 10px;
+                padding-left: 15px;
+                padding-right: 15px;
             }
             
             /* モバイル版の中国語版ヘッダーロゴ */
             html[lang="zh"] .logo {
-                font-size: 18px;
+                font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+                white-space: normal;
             }
             
             html[lang="zh"] .header-content {
-                padding-left: 10px;
+                padding-left: 15px;
+                padding-right: 15px;
             }
             
             .nav-menu {
-                flex-direction: row;
-                flex-wrap: wrap;
-                gap: 8px;
-                justify-content: center;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px 4px;
+                justify-items: stretch;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
 
+            .nav-menu li {
+                min-width: 0;
+                display: flex;
+                justify-content: center;
             }
             
             .nav-menu li a {
-                font-size: 14px;
-                padding: 6px 12px;
+                font-size: clamp(0.6875rem, 2.8vw, 0.8125rem);
+                padding: 6px 4px;
+                text-align: center;
+                line-height: 1.25;
+                width: 100%;
+            }
+
+            .nav-menu li.contact-theme-container {
+                grid-column: 1 / -1;
+                justify-content: center;
+                flex-wrap: wrap;
             }
             
             .contact-theme-container {
                 gap: 10px;
                 flex-direction: row;
                 align-items: center;
-                margin-top: 5px;
+                margin-top: 0;
+                width: 100%;
+                justify-content: center;
             }
             
             .theme-toggle {
@@ -2755,11 +2802,48 @@
             }
             
             .hero-slider {
-                height: 350px;
+                height: auto;
+                min-height: 28rem;
+            }
+
+            .slider-container.light-mode-hero,
+            .slider-container.light-mode-hero .slide {
+                min-height: 28rem;
+            }
+
+            .slider-container.light-mode-hero .slide-content {
+                top: auto;
+                bottom: 2.75rem;
+                left: 50%;
+                transform: translateX(-50%);
+                width: min(92%, 22rem);
+                max-width: calc(100% - 1.5rem);
+                padding: 0.5rem 0.25rem 0;
+                box-sizing: border-box;
+            }
+
+            .slider-container.light-mode-hero .slide-content h2 {
+                font-size: clamp(1rem, 4.2vw, 1.25rem);
+                margin-bottom: 0.5rem;
+                line-height: 1.25;
+                text-wrap: balance;
+            }
+
+            .slider-container.light-mode-hero .slide-content p {
+                font-size: clamp(0.6875rem, 2.9vw, 0.8125rem);
+                margin-bottom: 0.65rem;
+                line-height: 1.45;
+                text-wrap: pretty;
+            }
+
+            .slider-container.light-mode-hero .slide-button {
+                font-size: clamp(0.75rem, 3vw, 0.875rem);
+                padding: 0.5rem 1rem;
             }
             
             [data-theme="dark"] .hero-slider {
-                height: 450px;
+                height: auto;
+                min-height: 28rem;
             }
             
             [data-theme="dark"] .hero-visual {
@@ -2796,25 +2880,8 @@
             }
             
             .slide-content {
-                padding: 0 15px;
-                max-width: 90%;
-            }
-            
-            .slide-content h2 {
-                font-size: 20px;
-                margin-bottom: 15px;
-                line-height: 1.2;
-            }
-            
-            .slide-content p {
-                font-size: 12px;
-                margin-bottom: 20px;
-                line-height: 1.4;
-            }
-            
-            .slide-button {
-                font-size: 14px;
-                padding: 10px 20px;
+                padding: 0 12px;
+                max-width: 100%;
             }
             
             .control-btn {
@@ -2911,20 +2978,25 @@
             }
             
             .logo {
-                font-size: 16px;
+                font-size: clamp(0.875rem, 4vw, 1rem);
                 text-align: center;
             }
             
-            .nav-menu {          
-                flex-direction: row;
-                flex-wrap: wrap;
-                gap: 6px;
-                justify-content: center;
+            .nav-menu {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 5px 3px;
+            }
+
+            .nav-menu li:nth-child(1),
+            .nav-menu li:nth-child(2),
+            .nav-menu li:nth-child(3),
+            .nav-menu li:nth-child(4) {
+                grid-column: auto;
             }
             
             .nav-menu li a {
-                font-size: 12px;
-                padding: 5px 10px;
+                font-size: clamp(0.625rem, 2.6vw, 0.75rem);
+                padding: 5px 3px;
             }
             
             .contact-theme-container {
@@ -2950,11 +3022,21 @@
             }
             
             .hero-slider {
-                height: 300px;
+                min-height: 26rem;
+            }
+
+            .slider-container.light-mode-hero,
+            .slider-container.light-mode-hero .slide {
+                min-height: 26rem;
+            }
+
+            .slider-container.light-mode-hero .slide-content {
+                bottom: 2.5rem;
+                width: min(94%, 20rem);
             }
             
             [data-theme="dark"] .hero-slider {
-                height: 400px;
+                min-height: 26rem;
             }
             
             [data-theme="dark"] .hero-visual {
@@ -2992,22 +3074,7 @@
             }
             
             .slide-content {
-                padding: 0 10px;
-            }
-            
-            .slide-content h2 {
-                font-size: 18px;
-                margin-bottom: 10px;
-            }
-            
-            .slide-content p {
-                font-size: 11px;
-                margin-bottom: 15px;
-            }
-            
-            .slide-button {
-                font-size: 12px;
-                padding: 8px 16px;
+                padding: 0 8px;
             }
             
             /* 第一期活動タブのモバイル調整 */
