@@ -5,6 +5,10 @@ admin_require_login();
 
 header('Content-Type: application/json; charset=utf-8');
 
+if (fugaku_post_exceeds_limit()) {
+    json_error('ファイルサイズは10GB以下にしてください');
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 $jsonPath = realpath(__DIR__ . '/../../data/fugaku.json');
 $filesDir = realpath(__DIR__ . '/../../development/fugaku/files');
@@ -16,6 +20,9 @@ const FUGAKU_FILE_EXTENSIONS = [
 ];
 
 const FUGAKU_THUMB_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
+
+/** 10GB。この値ちょうどは許可し、超えたサイズだけ拒否する。 */
+const FUGAKU_MAX_UPLOAD_BYTES = 10 * 1024 * 1024 * 1024;
 
 /**
  * 富岳成果物 JSON を読み込む。
@@ -215,6 +222,43 @@ if ($method === 'GET') {
 }
 
 /**
+ * php.ini の短縮表記をバイト数にする。
+ */
+function fugaku_ini_bytes(string $value): int {
+    $value = trim($value);
+    if ($value === '' || $value === '-1') {
+        return -1;
+    }
+    $unit = strtolower(substr($value, -1));
+    $number = (int) $value;
+    return match ($unit) {
+        'g' => $number * 1024 * 1024 * 1024,
+        'm' => $number * 1024 * 1024,
+        'k' => $number * 1024,
+        default => (int) $value,
+    };
+}
+
+/**
+ * post_max_size を超えると PHP は $_POST と $_FILES を空にする。
+ */
+function fugaku_post_exceeds_limit(): bool {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        return false;
+    }
+    $length = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+    if ($length <= 0 || !empty($_POST) || !empty($_FILES)) {
+        return false;
+    }
+    $max = fugaku_ini_bytes((string) ini_get('post_max_size'));
+    return $max > 0 && $length > $max;
+}
+
+function fugaku_reject_oversize_upload(): void {
+    json_error('ファイルサイズは10GB以下にしてください');
+}
+
+/**
  * 選択されたアップロードだけ返す。未選択は null。
  */
 function uploaded_file(string $key): ?array {
@@ -225,8 +269,14 @@ function uploaded_file(string $key): ?array {
     if ($error === UPLOAD_ERR_NO_FILE) {
         return null;
     }
+    if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+        fugaku_reject_oversize_upload();
+    }
     if ($error !== UPLOAD_ERR_OK) {
         json_error('ファイルアップロードエラー');
+    }
+    if ((int) ($_FILES[$key]['size'] ?? 0) > FUGAKU_MAX_UPLOAD_BYTES) {
+        fugaku_reject_oversize_upload();
     }
     return $_FILES[$key];
 }
