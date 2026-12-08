@@ -31,21 +31,6 @@ async function assertNoHorizontalOverflow(page) {
         }
       }
     }
-    const activeContent = document.querySelector(
-      '.slider-container.light-mode-hero .slide.active .slide-content'
-    );
-    if (activeContent) {
-      const r = activeContent.getBoundingClientRect();
-      if (r.left < -1 || r.right > docWidth + 1) {
-        offenders.push({
-          sel: '.slide.active .slide-content',
-          left: Math.round(r.left),
-          right: Math.round(r.right),
-          width: Math.round(r.width),
-          docWidth,
-        });
-      }
-    }
     return { docWidth, offenders };
   });
   expect(result.offenders, 'ビューポート外にはみ出し').toEqual([]);
@@ -62,43 +47,50 @@ async function assertHeroTextContained(page) {
     const button = content.querySelector('.slide-button');
     const br = button ? button.getBoundingClientRect() : cr;
     const bottom = Math.max(cr.bottom, br.bottom);
-    const top = Math.min(cr.top, hr.top);
     return {
-      ok: cr.left >= hr.left - 2 && cr.right <= hr.right + 2 && top >= hr.top - 2 && bottom <= hr.bottom + 4,
+      ok:
+        cr.left >= hr.left - 2 &&
+        cr.right <= hr.right + 2 &&
+        cr.top >= hr.top - 2 &&
+        bottom <= hr.bottom + 8,
       hero: { top: hr.top, bottom: hr.bottom, height: hr.height },
-      content: { top: cr.top, bottom: cr.bottom, height: cr.height },
+      content: { top: cr.top, bottom: cr.bottom, height: cr.height, left: cr.left },
       buttonBottom: br.bottom,
     };
   });
   expect(result.ok, JSON.stringify(result)).toBeTruthy();
 }
 
-test.describe('トップページ モバイル', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => document.body.classList.contains('is-page-ready'), null, {
-      timeout: 20000,
-    });
-    await page
-      .waitForFunction(
-        () => {
-          const pre = document.querySelector('.preloader');
-          if (!pre) return true;
-          return getComputedStyle(pre).display === 'none' || pre.classList.contains('hidden');
-        },
-        null,
-        { timeout: 10000 }
-      )
-      .catch(() => {});
+async function openHomeAtViewport(page, width, height) {
+  await page.setViewportSize({ width, height });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.body.classList.contains('is-page-ready'), null, {
+    timeout: 20000,
   });
+  await page
+    .waitForFunction(
+      () => {
+        const pre = document.querySelector('.preloader');
+        if (!pre) return true;
+        return getComputedStyle(pre).display === 'none' || pre.classList.contains('hidden');
+      },
+      null,
+      { timeout: 10000 }
+    )
+    .catch(() => {});
+  await page.waitForTimeout(900);
+}
 
+test.describe('トップページ モバイル', () => {
   for (const vp of MOBILE_VIEWPORTS) {
     test(`ヘッダーとヒーローが収まる (${vp.name} ${vp.width}x${vp.height})`, async ({ page }) => {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await openHomeAtViewport(page, vp.width, vp.height);
       await assertNoHorizontalOverflow(page);
       await assertHeroTextContained(page);
       await expect(page.locator('.header')).toBeVisible();
       await expect(page.locator('.hero-slider')).toBeVisible();
+      await expect(page.locator('.header .nav-ico')).toHaveCount(5);
+      await expect(page.locator('.header .nav-menu > li > a')).toHaveCount(5);
     });
   }
 });

@@ -3195,6 +3195,24 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="css/mobile.css" media="(max-width: 900px)">
+    <style>
+        /* ナビのアイコンはスマホ幅でのみ表示（デスクトップは元のテキストのみ） */
+        .nav-ico { display: none; }
+        /* mobile.css より後段：既存 inline ヒーロー中央寄せを 900px 以下で打ち消す */
+        @media (max-width: 900px) {
+            .slider-container.light-mode-hero .slide-content,
+            .slider-container.light-mode-hero .slide .slide-content,
+            .slider-container.light-mode-hero .slide.active .slide-content {
+                top: auto !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                transform: none !important;
+            }
+        }
+    </style>
     <script>
         const NEWS_PER_PAGE = 6;
         let newsData = {ja: [], en: [], zh: []};
@@ -3920,12 +3938,12 @@
             <a href="#" class="logo" data-i18n="logo">松山南高校 バーチャル博物館</a>
             <nav>
                 <ul class="nav-menu">
-                    <li><a href="#home" data-i18n="navHome">ホーム</a></li>
-                    <li><a href="#news" data-i18n="navNews">お知らせ</a></li>
-                    <li><a href="#development" data-i18n="navDevelopment">開発ポータル</a></li>
-                    <li><a href="#metaverse" data-i18n="navMetaverse">メタバース体験</a></li>
+                    <li><a href="#home"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome">ホーム</span></a></li>
+                    <li><a href="#news"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg><span data-i18n="navNews">お知らせ</span></a></li>
+                    <li><a href="#development"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 8-4 4 4 4M14.5 8l4 4-4 4"/></svg><span data-i18n="navDevelopment">開発ポータル</span></a></li>
+                    <li><a href="#metaverse"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6 20 8v8l-8 4.4L4 16V8z"/><path d="M4 8l8 4.4L20 8M12 12.4V20.4"/></svg><span data-i18n="navMetaverse">メタバース体験</span></a></li>
                     <li class="contact-theme-container">
-                        <a href="#contact" data-i18n="navContact">お問い合わせ</a>
+                        <a href="#contact"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6 8.2-6"/></svg><span data-i18n="navContact">お問い合わせ</span></a>
                         <div class="theme-toggle">
                             <button onclick="toggleTheme()" style="border: none; background: none; padding: 0; margin: 0; cursor: pointer;">
                                 <span class="icon">
