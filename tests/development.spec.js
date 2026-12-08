@@ -135,6 +135,7 @@ test.describe('development ナビゲーション', () => {
 
     const links = [
       { name: 'シミュレーション', path: '/development/simulation/' },
+      { name: '富岳成果物', path: '/development/fugaku/' },
       { name: 'アプリ開発', path: '/development/app/' },
       { name: 'モデリング', path: '/development/modeling/' },
       { name: '発表ポスター', path: '/development/posters/' },

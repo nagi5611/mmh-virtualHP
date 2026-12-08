@@ -7,6 +7,7 @@
 ### 管理機能
 - **ニュース管理**: お知らせの追加・編集・削除、日本語入力でGemini APIによる自動翻訳（英語・中国語）
 - **ポスター管理**: 発表ポスター・論文のPDFアップロード、メタデータ管理
+- **富岳成果物管理**: シミュレーション・論文のメタデータと成果物ファイル（PDF/画像/動画/ZIP）のアップロード、公開フラグ
 - **3Dモデル管理**: GLBファイル・サムネイル画像のアップロード、ポリゴン数・テクスチャ情報管理
 
 ### UI機能
@@ -47,6 +48,7 @@ dev-admin-unified/
 ├── api/
 │   ├── news.php           # ニュースAPI（CRUD）
 │   ├── posters.php        # ポスターAPI（CRUD、PDFアップロード）
+│   ├── fugaku.php         # 富岳成果物API（CRUD、ファイルアップロード）
 │   ├── models.php         # 3DモデルAPI（CRUD、GLB/画像アップロード）
 │   └── translate.php      # Gemini API翻訳エンドポイント
 ├── assets/
@@ -56,7 +58,10 @@ dev-admin-unified/
 
 data/
 ├── news.json              # ニュースデータ
-└── posters.json           # ポスターデータ
+├── posters.json           # ポスターデータ
+└── fugaku.json            # 富岳成果物データ
+
+development/fugaku/files/  # 富岳成果物ファイル（Gitでは .gitkeep のみ）
 
 development/assets/
 ├── models.json            # 3Dモデルデータ
@@ -68,7 +73,8 @@ development/assets/
 
 以下のディレクトリに書き込み権限が必要です：
 
-- `data/` （ニュース・ポスターJSON保存用）
+- `data/` （ニュース・ポスター・富岳成果物JSON保存用）
+- `development/fugaku/files/` （富岳成果物ファイル保存用）
 - `development/assets/docs/` （GLB・PDFファイル保存用）
 - `development/assets/images/` （サムネイル画像保存用）
 - `development/assets/models.json` （3Dモデルデータ保存用）
