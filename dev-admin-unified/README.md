@@ -75,11 +75,7 @@ development/assets/
 
 ## ログイン情報
 
-- **URL**: `https://your-domain.com/dev-admin-unified/`
-- **ユーザー名**: `mmh-admin`
-- **パスワード**: `mmh@2025@5431`
-
-**重要**: 本番環境では `config.php` のパスワードを変更してください。
+ユーザー名とパスワードは、サーバー上の `config.php` にだけ置きます。このファイルはリポジトリに含まれません。`config.php.example` をコピーして設定してください。
 
 ## 使用方法
 
