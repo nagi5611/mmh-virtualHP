@@ -7,6 +7,7 @@ const state = {
     contests: [],
     posters: [],
     models: [],
+    fugaku: [],
     selectedItems: new Set(),
     searchTerm: '',
     filterValue: '',
@@ -98,7 +99,7 @@ function initToolbar() {
     });
     
     // すべて選択
-    ['News', 'Contests', 'Posters', 'Models'].forEach(type => {
+    ['News', 'Contests', 'Posters', 'Models', 'Fugaku'].forEach(type => {
         const checkbox = document.getElementById('selectAll' + type);
         if (checkbox) {
             checkbox.addEventListener('change', function(e) {
@@ -135,6 +136,9 @@ function updateToolbar() {
         categories.forEach(cat => {
             filterSelect.innerHTML += `<option value="${cat.value}">${cat.label}</option>`;
         });
+    } else if (state.currentTab === 'fugaku') {
+        filterSelect.innerHTML += '<option value="simulation">シミュレーション</option>';
+        filterSelect.innerHTML += '<option value="paper">論文</option>';
     }
     
     // 一括削除ボタン表示
@@ -149,7 +153,8 @@ async function loadAllData() {
             loadNews(),
             loadContests(),
             loadPosters(),
-            loadModels()
+            loadModels(),
+            loadFugaku()
         ]);
         
         renderCurrentTab();
@@ -184,12 +189,19 @@ async function loadModels() {
     state.models = result.data || [];
 }
 
+async function loadFugaku() {
+    const response = await fetch('api/fugaku.php');
+    const result = await response.json();
+    state.fugaku = result.data || [];
+}
+
 // カウント更新
 function updateCounts() {
     document.getElementById('newsCount').textContent = state.news.length;
     document.getElementById('contestsCount').textContent = state.contests.length;
     document.getElementById('postersCount').textContent = state.posters.length;
     document.getElementById('modelsCount').textContent = state.models.length;
+    document.getElementById('fugakuCount').textContent = state.fugaku.length;
 }
 
 // 現在のタブをレンダリング
@@ -206,6 +218,9 @@ function renderCurrentTab() {
             break;
         case 'models':
             renderModels();
+            break;
+        case 'fugaku':
+            renderFugaku();
             break;
     }
 }
@@ -430,6 +445,89 @@ function renderModels() {
     initSortable('modelsGrid');
 }
 
+function getFugakuTypeLabel(type) {
+    if (type === 'paper') {
+        return '論文';
+    }
+    if (type === 'simulation') {
+        return 'シミュレーション';
+    }
+    return type;
+}
+
+// 富岳成果物レンダリング
+function renderFugaku() {
+    const grid = document.getElementById('fugakuGrid');
+    let items = [...state.fugaku];
+
+    if (state.searchTerm) {
+        items = items.filter(item => {
+            const text = [
+                item.title,
+                item.summary,
+                item.scenario,
+                getFugakuTypeLabel(item.type),
+                ...(item.tags || []),
+            ].join(' ').toLowerCase();
+            return text.includes(state.searchTerm);
+        });
+    }
+
+    if (state.filterValue) {
+        items = items.filter(item => item.type === state.filterValue);
+    }
+
+    items.sort((a, b) => {
+        if (state.sortValue === 'title-asc') {
+            return (a.title || '').localeCompare(b.title || '');
+        }
+        if (state.sortValue === 'date-desc') {
+            return (b.runDate || '').localeCompare(a.runDate || '');
+        }
+        if (state.sortValue === 'date-asc') {
+            return (a.runDate || '').localeCompare(b.runDate || '');
+        }
+        return (a.order ?? 0) - (b.order ?? 0);
+    });
+
+    if (items.length === 0) {
+        grid.innerHTML = '<div class="loading">富岳成果物がありません</div>';
+        return;
+    }
+
+    grid.innerHTML = items.map(item => {
+        const publishedBadge = item.published ? '' : '<span class="tag" style="background:#fef3c7;color:#92400e">非公開</span>';
+        return `
+        <div class="item-card" data-id="${item.id}">
+            <div class="item-card-header">
+                <div class="item-checkbox">
+                    <input type="checkbox" ${state.selectedItems.has(item.id) ? 'checked' : ''}
+                           onchange="toggleSelect(${item.id}, this.checked)">
+                </div>
+                <div class="item-content">
+                    ${item.thumbnailPath ? `<img src="../${escapeHtml(item.thumbnailPath)}" alt="" style="width:100%; height:140px; object-fit:cover; margin-bottom:12px; border-radius:8px; border:1px solid #e2e8f0;">` : ''}
+                    <div class="item-title">${escapeHtml(item.title)}</div>
+                    <div class="item-meta">${escapeHtml(getFugakuTypeLabel(item.type))}${item.runDate ? ` | ${escapeHtml(item.runDate)}` : ''}</div>
+                    ${item.summary ? `<p class="item-meta" style="margin-top:8px;">${escapeHtml(item.summary)}</p>` : ''}
+                    <div class="item-tags">
+                        ${publishedBadge}
+                        ${(item.tags || []).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+                    </div>
+                </div>
+            </div>
+            <div class="item-actions">
+                ${item.filePath ? `<a href="../${escapeHtml(item.filePath)}" class="item-btn" target="_blank" rel="noopener noreferrer">ファイル</a>` : ''}
+                ${item.externalUrl ? `<a href="${escapeHtml(item.externalUrl)}" class="item-btn" target="_blank" rel="noopener noreferrer">外部リンク</a>` : ''}
+                <button class="item-btn" onclick="editItem(${item.id})">編集</button>
+                <button class="item-btn danger" onclick="deleteItem(${item.id})">削除</button>
+            </div>
+        </div>
+    `;
+    }).join('');
+
+    initSortable('fugakuGrid');
+}
+
 // Sortable初期化
 function initSortable(gridId) {
     const grid = document.getElementById(gridId);
@@ -491,7 +589,8 @@ function toggleSelect(id, checked) {
 function selectAll(checked) {
     const items = state.currentTab === 'news' ? state.news :
                   state.currentTab === 'contests' ? state.contests :
-                  state.currentTab === 'posters' ? state.posters : state.models;
+                  state.currentTab === 'posters' ? state.posters :
+                  state.currentTab === 'fugaku' ? state.fugaku : state.models;
     
     if (checked) {
         items.forEach(item => state.selectedItems.add(item.id));
@@ -614,6 +713,8 @@ async function editItem(id) {
         item = state.contests.find(c => c.id === id);
     } else if (state.currentTab === 'posters') {
         item = state.posters.find(p => p.id === id);
+    } else if (state.currentTab === 'fugaku') {
+        item = state.fugaku.find(f => f.id === id);
     } else {
         item = state.models.find(m => m.id === id);
     }
@@ -705,6 +806,58 @@ function getFormHTML(item = null) {
             <div class="form-group">
                 <label class="form-label">タグ（カンマ区切り）</label>
                 <input type="text" class="form-input" name="tags" value="${(item?.tags || []).join(', ')}">
+            </div>
+        `;
+    } else if (state.currentTab === 'fugaku') {
+        const isPublished = item ? item.published !== false : true;
+        return `
+            <div class="form-group">
+                <label class="form-label required">種別</label>
+                <select class="form-select" name="type" required>
+                    <option value="simulation" ${item?.type === 'simulation' ? 'selected' : ''}>シミュレーション</option>
+                    <option value="paper" ${item?.type === 'paper' ? 'selected' : ''}>論文</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label required">タイトル</label>
+                <input type="text" class="form-input" name="title" value="${escapeHtml(item?.title || '')}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">概要</label>
+                <textarea class="form-textarea" name="summary">${escapeHtml(item?.summary || '')}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">計算日（YYYY-MM-DD）</label>
+                <input type="date" class="form-input" name="runDate" value="${escapeHtml(item?.runDate || '')}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">シナリオ・メモ</label>
+                <textarea class="form-textarea" name="scenario">${escapeHtml(item?.scenario || '')}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label ${item ? '' : ''}">成果物ファイル</label>
+                <input type="file" class="form-input" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.zip">
+                ${item ? '<p class="form-help">変更しない場合は選択不要</p>' : '<p class="form-help">ファイルまたは外部URLのいずれかが必要です</p>'}
+            </div>
+            <div class="form-group">
+                <label class="form-label">サムネイル画像</label>
+                <input type="file" class="form-input" name="thumbnail" accept=".png,.jpg,.jpeg,.webp">
+                ${item?.thumbnailPath ? `<img src="../${escapeHtml(item.thumbnailPath)}" alt="" style="width:100%; max-width:240px; margin-top:12px; border-radius:8px; border:1px solid #e2e8f0;">` : ''}
+            </div>
+            <div class="form-group">
+                <label class="form-label">外部URL</label>
+                <input type="url" class="form-input" name="externalUrl" value="${escapeHtml(item?.externalUrl || '')}" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">タグ（カンマ区切り）</label>
+                <input type="text" class="form-input" name="tags" value="${(item?.tags || []).join(', ')}">
+            </div>
+            <div class="form-group">
+                <input type="hidden" name="published" value="0">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="published" value="1" ${isPublished ? 'checked' : ''}>
+                    <span>公開ページに表示する</span>
+                </label>
             </div>
         `;
     } else {

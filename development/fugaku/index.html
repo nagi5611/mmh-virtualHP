@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>富岳成果物一覧 - 開発ポータル</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav>
+            <a class="brand" href="../index.html">開発ポータル</a>
+            <button class="nav-toggle" aria-expanded="false" aria-label="メニューを開く">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-links">
+                <a href="../posters/">発表資料</a>
+                <a href="../simulation/">シミュレーション</a>
+                <a href="../fugaku/" class="active">富岳成果物</a>
+                <a href="../app/">アプリ開発</a>
+                <a href="../modeling/">モデリング</a>
+                <a href="../../">TOPに戻る</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero hero-compact hero-compact--tight">
+        <p class="category-tag">Fugaku Archive</p>
+        <h1>富岳成果物一覧</h1>
+        <p>スーパーコンピュータ「富岳」でのシミュレーション結果と論文・関連資料をまとめています。</p>
+        <p class="fugaku-archive__lead-meta"><a href="../simulation/">開発ストーリー（シミュレーション）</a> もあわせてご覧ください。</p>
+    </section>
+
+    <main class="container container--archive">
+        <section class="fugaku-archive" aria-labelledby="fugaku-archive-title">
+            <h2 id="fugaku-archive-title" class="visually-hidden">成果物一覧</h2>
+
+            <div class="fugaku-archive__toolbar">
+                <div class="fugaku-archive__filters" role="tablist" aria-label="種別フィルタ">
+                    <button type="button" class="fugaku-filter is-active" data-filter="all" role="tab" aria-selected="true">すべて</button>
+                    <button type="button" class="fugaku-filter" data-filter="simulation" role="tab" aria-selected="false">シミュレーション</button>
+                    <button type="button" class="fugaku-filter" data-filter="paper" role="tab" aria-selected="false">論文</button>
+                </div>
+                <div class="contest-search fugaku-archive__search">
+                    <label class="contest-search__label" for="fugakuSearch">検索</label>
+                    <div class="contest-search__field">
+                        <input
+                            type="search"
+                            id="fugakuSearch"
+                            class="contest-search__input"
+                            placeholder="タイトル・概要・シナリオ・タグ"
+                            autocomplete="off"
+                            enterkeyhint="search">
+                        <button type="button" class="contest-search__clear" id="fugakuSearchClear" aria-label="検索をクリア" hidden>&times;</button>
+                    </div>
+                    <p class="contest-search__status" id="fugakuSearchStatus" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <div id="fugakuArchiveList" class="fugaku-archive__list contest-archive" aria-live="polite">
+                <p class="contest-archive__loading">読み込み中…</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="fugaku-detail" class="award-detail" hidden aria-hidden="true">
+        <div class="award-detail__overlay" data-fugaku-detail-close tabindex="-1"></div>
+        <div class="award-detail__panel" role="dialog" aria-modal="true" aria-labelledby="fugaku-detail-title">
+            <button type="button" class="award-detail__close" data-fugaku-detail-close aria-label="閉じる">&times;</button>
+            <h2 id="fugaku-detail-title" class="award-detail__title"></h2>
+            <p id="fugaku-detail-meta" class="fugaku-detail__meta"></p>
+            <div class="award-detail__thumb-wrap">
+                <img id="fugaku-detail-thumb" class="award-detail__thumb" src="" alt="" hidden>
+                <div id="fugaku-detail-thumb-placeholder" class="award-detail__thumb-placeholder">プレビューなし</div>
+            </div>
+            <div class="award-detail__body">
+                <div class="award-detail__desc-wrap">
+                    <p id="fugaku-detail-summary" class="award-detail__desc"></p>
+                    <p id="fugaku-detail-scenario" class="award-detail__desc fugaku-detail__scenario"></p>
+                </div>
+                <div class="award-detail__files-wrap">
+                    <p class="award-detail__files-label">資料</p>
+                    <ul id="fugaku-detail-files" class="award-detail__files"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <nav>
+            <a href="../index.html">ポータルTOP</a>
+            <a href="../simulation/">シミュレーション</a>
+            <a href="../fugaku/">富岳成果物</a>
+            <a href="../posters/">発表資料</a>
+        </nav>
+        <p>お問い合わせ: <a href="mailto:developer@mmh-virtual.jp">developer@mmh-virtual.jp</a></p>
+        <p>&copy; <span data-current-year></span> Matsuyama Minami Virtuals</p>
+    </footer>
+
+    <script src="../assets/scripts.js"></script>
+    <script src="fugaku.js"></script>
+</body>
+</html>

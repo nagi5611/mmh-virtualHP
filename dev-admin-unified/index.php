@@ -75,6 +75,13 @@ admin_require_login();
                     <span>3Dモデル</span>
                     <span class="badge" id="modelsCount">0</span>
                 </button>
+                <button class="nav-item" data-tab="fugaku">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M4 6h16v2H4V6zm0 5h10v2H4v-2zm0 5h16v2H4v-2z"/>
+                    </svg>
+                    <span>富岳成果物</span>
+                    <span class="badge" id="fugakuCount">0</span>
+                </button>
             </nav>
         </aside>
 
@@ -167,6 +174,20 @@ admin_require_login();
                         </label>
                     </div>
                     <div class="items-grid" id="modelsGrid">
+                        <div class="loading">読み込み中...</div>
+                    </div>
+                </div>
+
+                <!-- 富岳成果物タブ -->
+                <div class="tab-content" id="fugakuTab">
+                    <div class="content-header">
+                        <h2>富岳成果物管理</h2>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="selectAllFugaku">
+                            <span>すべて選択</span>
+                        </label>
+                    </div>
+                    <div class="items-grid" id="fugakuGrid">
                         <div class="loading">読み込み中...</div>
                     </div>
                 </div>

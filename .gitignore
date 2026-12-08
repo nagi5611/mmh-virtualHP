@@ -28,6 +28,8 @@ development/assets/downloads/*
 !development/assets/downloads/.gitkeep
 development/simulation/data/*.zip
 !development/simulation/data/.gitkeep
+development/fugaku/files/*
+!development/fugaku/files/.gitkeep
 
 # Playwright
 test-results/
