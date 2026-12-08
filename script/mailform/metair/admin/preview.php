@@ -8,6 +8,7 @@
 //ini_set("display_errors", "On");
 
 //インクルード宣言
+require_once dirname(__FILE__) . '/lib/CLogin.php';
 require_once dirname(__FILE__) . '/lib/CCompatible.php';
 require_once dirname(__FILE__) . '/lib/CXmailform.php';
 require_once dirname(__FILE__) . '/lib/CFormDesign.php';
