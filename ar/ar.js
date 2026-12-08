@@ -4,8 +4,8 @@
 
     /** @type {{ glb: string, usdz: string }} */
     const AR_MODEL = {
-        glb: "https://mmh-virtual.jp/_tmp-agent-media/ar/新校舎_外装_造形物コンテスト_最終.glb",
-        usdz: "https://mmh-virtual.jp/_tmp-agent-media/ar/新校舎_外装_造形物コンテスト_最終.usdz",
+        glb: "https://mmh-virtual.jp/ar/新校舎_外装_造形物コンテスト_最終.glb",
+        usdz: "https://mmh-virtual.jp/ar/新校舎_外装_造形物コンテスト_最終.usdz",
     };
 
     const TRANSLATIONS = {
