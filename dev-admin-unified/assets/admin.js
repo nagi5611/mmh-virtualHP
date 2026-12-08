@@ -1003,6 +1003,22 @@ async function translateText() {
     }
 }
 
+// nginx の 413 は HTML を返す。multipart 保存では JSON として読まない。
+async function readMultipartSaveResult(response) {
+    if (response.status === 413) {
+        return { error: 'ファイルが大きすぎるため、サーバーで受け付けられませんでした' };
+    }
+
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+        const text = await response.text();
+        const brief = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+        return { error: brief ? `保存に失敗しました: ${brief}` : '保存に失敗しました' };
+    }
+
+    return response.json();
+}
+
 // フォーム送信
 async function handleFormSubmit(e) {
     e.preventDefault();
@@ -1061,8 +1077,8 @@ async function handleFormSubmit(e) {
                 method: 'POST',
                 body: formData
             });
-            
-            const result = await response.json();
+
+            const result = await readMultipartSaveResult(response);
             
             // 成功判定
             if (isApiSuccess(result)) {
