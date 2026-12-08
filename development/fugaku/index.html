@@ -3,103 +3,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>富岳成果物一覧 - 開発ポータル</title>
-    <link rel="stylesheet" href="../assets/styles.css">
+    <title>ばーちゃるず ｜ 富岳研究成果物ポータル</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fugaku-portal.css">
 </head>
 <body>
-    <header class="site-header">
-        <nav>
-            <a class="brand" href="../index.html">開発ポータル</a>
-            <button class="nav-toggle" aria-expanded="false" aria-label="メニューを開く">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <div class="nav-links">
-                <a href="../posters/">発表資料</a>
-                <a href="../simulation/">シミュレーション</a>
-                <a href="../fugaku/" class="active">富岳成果物</a>
-                <a href="../app/">アプリ開発</a>
-                <a href="../modeling/">モデリング</a>
-                <a href="../../">TOPに戻る</a>
-            </div>
-        </nav>
-    </header>
 
-    <section class="hero hero-compact hero-compact--tight">
-        <p class="category-tag">Fugaku Archive</p>
-        <h1>富岳成果物一覧</h1>
-        <p>スーパーコンピュータ「富岳」でのシミュレーション結果と論文・関連資料をまとめています。</p>
-        <p class="fugaku-archive__lead-meta"><a href="../simulation/">開発ストーリー（シミュレーション）</a> もあわせてご覧ください。</p>
+<header class="site-head">
+    <div class="wrap head-inner">
+        <a class="brand" href="../index.html" aria-label="「富岳」成果物一覧">
+            <span class="brand-title">「富岳」成果物一覧</span>
+        </a>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="wrap">
+            <div class="kicker">Supercomputer “Fugaku” / Open Deliverables</div>
+            <h1>富岳で生まれた研究成果を、<br>だれでも使える形で。</h1>
+            <p>ばーちゃるずは、スーパーコンピュータ「富岳」を活用した実験・研究の成果物を公開しています。解析データ、可視化データ、論文、解析コードをダウンロードいただけます。</p>
+            <dl class="hero-meta" id="heroMeta">
+                <div><dt>公開成果物</dt><dd id="heroCount">—<span>件</span></dd></div>
+                <div><dt>総公開容量</dt><dd id="heroSize">—<span></span></dd></div>
+                <div><dt>最終更新</dt><dd id="heroUpdated">—</dd></div>
+                <div><dt>利用条件</dt><dd>申請制<span>／無償</span></dd></div>
+            </dl>
+        </div>
     </section>
 
-    <main class="container container--archive">
-        <section class="fugaku-archive" aria-labelledby="fugaku-archive-title">
-            <h2 id="fugaku-archive-title" class="visually-hidden">成果物一覧</h2>
+    <section class="wrap" data-screen-label="01 成果物一覧" id="list">
+        <div class="toolbar">
+            <div class="search">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg>
+                <input type="search" id="q" placeholder="成果物名・キーワードで検索" aria-label="成果物を検索">
+            </div>
+            <div class="sort">
+                <span>並び順</span>
+                <select id="sort" aria-label="並び順">
+                    <option value="new">新しい順</option>
+                    <option value="size">容量が大きい順</option>
+                    <option value="name">名称順</option>
+                </select>
+            </div>
+        </div>
 
-            <div class="fugaku-archive__toolbar">
-                <div class="fugaku-archive__filters" role="tablist" aria-label="種別フィルタ">
-                    <button type="button" class="fugaku-filter is-active" data-filter="all" role="tab" aria-selected="true">すべて</button>
-                    <button type="button" class="fugaku-filter" data-filter="simulation" role="tab" aria-selected="false">シミュレーション</button>
-                    <button type="button" class="fugaku-filter" data-filter="paper" role="tab" aria-selected="false">論文</button>
-                </div>
-                <div class="contest-search fugaku-archive__search">
-                    <label class="contest-search__label" for="fugakuSearch">検索</label>
-                    <div class="contest-search__field">
-                        <input
-                            type="search"
-                            id="fugakuSearch"
-                            class="contest-search__input"
-                            placeholder="タイトル・概要・シナリオ・タグ"
-                            autocomplete="off"
-                            enterkeyhint="search">
-                        <button type="button" class="contest-search__clear" id="fugakuSearchClear" aria-label="検索をクリア" hidden>&times;</button>
-                    </div>
-                    <p class="contest-search__status" id="fugakuSearchStatus" aria-live="polite"></p>
-                </div>
+        <div class="filters" id="filters">
+            <button type="button" class="chip is-on" data-cat="すべて">すべて</button>
+            <button type="button" class="chip" data-cat="解析データ">解析データ</button>
+            <button type="button" class="chip" data-cat="論文">論文</button>
+            <button type="button" class="chip" data-cat="コード">コード</button>
+            <span class="result-count" id="count">—</span>
+        </div>
+
+        <div class="list">
+            <div class="row-head">
+                <span>成果物</span><span>区分</span><span>形式・容量</span><span>更新日</span><span>ダウンロード</span>
+            </div>
+            <div id="rows" aria-live="polite">
+                <p class="empty" style="border-bottom:0">読み込み中…</p>
+            </div>
+            <div class="empty" id="empty" hidden>条件に一致する成果物はありません。</div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+        <div class="foot-inner">
+            <div>
+                <div class="foot-brand"><span class="brand-mark">V</span><b>ばーちゃるず</b></div>
+                <p class="foot-note">本サイトの成果物は、スーパーコンピュータ「富岳」の計算資源（課題番号 2024-XXXX）を利用して作成されました。ダウンロードには利用許諾への同意と、利用者情報のご入力が必要です。</p>
+            </div>
+            <nav class="foot-links" aria-label="フッターナビゲーション">
+                <a href="#list">成果物一覧</a>
+                <a href="../policy/">利用許諾</a>
+                <a href="../policy/">プライバシー</a>
+                <a href="mailto:developer@mmh-virtual.jp">お問い合わせ</a>
+            </nav>
+        </div>
+    </div>
+</footer>
+
+<div class="overlay" id="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+        <div class="dl-head">
+            <div class="dl-kicker">Download Request</div>
+            <h2 id="dlTitle">成果物のダウンロード</h2>
+            <button type="button" class="dl-close" id="dlClose" aria-label="閉じる">
+                <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.4"><path d="M2 2l10 10M12 2L2 12"/></svg>
+            </button>
+            <div class="dl-file">
+                <span class="dl-file-name" id="dlFileName">—</span>
+                <span class="dl-file-meta" id="dlFileMeta">—</span>
+            </div>
+        </div>
+
+        <form class="dl-body" id="dlForm" novalidate>
+            <div class="field">
+                <label for="fName">氏名 <span class="req">必須</span></label>
+                <input type="text" id="fName" name="name" placeholder="例：山田 太郎" autocomplete="name">
+                <div class="err" id="eName">氏名を入力してください。</div>
+            </div>
+            <div class="field">
+                <label for="fMail">メールアドレス <span class="req">必須</span></label>
+                <input type="email" id="fMail" name="email" placeholder="例：taro@example.ac.jp" autocomplete="email" inputmode="email">
+                <div class="err" id="eMail">メールアドレスの形式が正しくありません。</div>
             </div>
 
-            <div id="fugakuArchiveList" class="fugaku-archive__list contest-archive" aria-live="polite">
-                <p class="contest-archive__loading">読み込み中…</p>
+            <div class="consent">
+                <label class="check" for="fAgree">
+                    <input type="checkbox" id="fAgree">
+                    <span class="box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 4l2.6 2.6L9 1.2"/></svg></span>
+                    <span class="check-text"><a href="../policy/">利用許諾条項</a> およびプライバシーポリシーを確認し、同意します。</span>
+                </label>
             </div>
-        </section>
-    </main>
 
-    <div id="fugaku-detail" class="award-detail" hidden aria-hidden="true">
-        <div class="award-detail__overlay" data-fugaku-detail-close tabindex="-1"></div>
-        <div class="award-detail__panel" role="dialog" aria-modal="true" aria-labelledby="fugaku-detail-title">
-            <button type="button" class="award-detail__close" data-fugaku-detail-close aria-label="閉じる">&times;</button>
-            <h2 id="fugaku-detail-title" class="award-detail__title"></h2>
-            <p id="fugaku-detail-meta" class="fugaku-detail__meta"></p>
-            <div class="award-detail__thumb-wrap">
-                <img id="fugaku-detail-thumb" class="award-detail__thumb" src="" alt="" hidden>
-                <div id="fugaku-detail-thumb-placeholder" class="award-detail__thumb-placeholder">プレビューなし</div>
+            <div class="dl-actions">
+                <p class="privacy">ご入力いただいた情報は、利用状況の把握とお問い合わせ対応にのみ使用します。</p>
+                <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+                    <svg width="13" height="14" viewBox="0 0 13 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 1v8M3.2 6l3.3 3.3L9.8 6M1.5 12.5h10"/></svg>
+                    同意してダウンロード
+                </button>
             </div>
-            <div class="award-detail__body">
-                <div class="award-detail__desc-wrap">
-                    <p id="fugaku-detail-summary" class="award-detail__desc"></p>
-                    <p id="fugaku-detail-scenario" class="award-detail__desc fugaku-detail__scenario"></p>
+        </form>
+
+        <div class="dl-body" id="dlProgress" hidden>
+            <div class="p-top">
+                <div class="p-pct"><span id="pPct">0</span><em>%</em></div>
+                <div class="p-phase"><span class="pulse"></span><span id="pPhase">転送中</span></div>
+            </div>
+            <div class="p-bar"><div class="p-fill" id="pFill"></div></div>
+            <dl class="p-stats">
+                <div><dt>転送速度</dt><dd id="pSpeed">—</dd></div>
+                <div><dt>残り時間</dt><dd id="pEta">—</dd></div>
+                <div><dt>受信済み</dt><dd id="pRecv">0 MB</dd></div>
+            </dl>
+            <ol class="p-steps" id="pSteps">
+                <li data-step="connect"><span class="dot"><svg width="8" height="6" viewBox="0 0 10 8" fill="none" stroke="#fff" stroke-width="1.8"><path d="M1 4l2.6 2.6L9 1.2"/></svg></span>接続を確立</li>
+                <li data-step="transfer"><span class="dot"><svg width="8" height="6" viewBox="0 0 10 8" fill="none" stroke="#fff" stroke-width="1.8"><path d="M1 4l2.6 2.6L9 1.2"/></svg></span>データを転送</li>
+                <li data-step="verify"><span class="dot"><svg width="8" height="6" viewBox="0 0 10 8" fill="none" stroke="#fff" stroke-width="1.8"><path d="M1 4l2.6 2.6L9 1.2"/></svg></span>SHA-256 を検証</li>
+            </ol>
+            <div class="p-foot">
+                <span class="p-hint">画面を閉じてもダウンロードは継続します。</span>
+                <button type="button" class="link-btn" id="pCancel">キャンセル</button>
+            </div>
+        </div>
+
+        <div class="dl-body" id="dlDone" hidden>
+            <div class="done">
+                <div class="done-icon">
+                    <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 8.4l6 6L19 1.4"/></svg>
                 </div>
-                <div class="award-detail__files-wrap">
-                    <p class="award-detail__files-label">資料</p>
-                    <ul id="fugaku-detail-files" class="award-detail__files"></ul>
+                <h3>ダウンロードが完了しました</h3>
+                <p>ご利用の際は、論文等での引用と出典の明記をお願いします。</p>
+                <dl>
+                    <dt>ファイル</dt><dd id="dName">—</dd>
+                    <dt>容量</dt><dd id="dSize">—</dd>
+                    <dt>所要時間</dt><dd id="dTime">—</dd>
+                    <dt>SHA-256</dt><dd id="dHash">—</dd>
+                </dl>
+                <div class="done-actions">
+                    <button type="button" class="btn btn-ghost" id="dBrowse">一覧に戻る</button>
+                    <button type="button" class="btn btn-primary" id="dAgain">別の成果物を探す</button>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <footer class="footer">
-        <nav>
-            <a href="../index.html">ポータルTOP</a>
-            <a href="../simulation/">シミュレーション</a>
-            <a href="../fugaku/">富岳成果物</a>
-            <a href="../posters/">発表資料</a>
-        </nav>
-        <p>お問い合わせ: <a href="mailto:developer@mmh-virtual.jp">developer@mmh-virtual.jp</a></p>
-        <p>&copy; <span data-current-year></span> Matsuyama Minami Virtuals</p>
-    </footer>
+<div class="tray" id="tray" role="status" aria-live="polite">
+    <div class="tray-top">
+        <div>
+            <div class="tray-name" id="trayName">—</div>
+            <div class="tray-sub" id="traySub">0% ・ 転送中</div>
+        </div>
+        <button type="button" class="tray-x" id="trayClose" aria-label="ダウンロードを中止">
+            <svg width="10" height="10" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5"><path d="M2 2l10 10M12 2L2 12"/></svg>
+        </button>
+    </div>
+    <div class="tray-bar"><div class="tray-fill" id="trayFill"></div></div>
+    <div class="tray-foot">
+        <span id="trayMeta">—</span>
+        <button type="button" class="tray-btn" id="trayOpen">詳細を表示</button>
+    </div>
+</div>
 
-    <script src="../assets/scripts.js"></script>
-    <script src="fugaku.js"></script>
+<script src="fugaku.js"></script>
 </body>
 </html>
