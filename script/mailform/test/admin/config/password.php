@@ -1,8 +1,15 @@
-
 <?php
-define('ID', 'test');
-define('PASSWORD', 'ed2b1f468c5f915f3f1cf75d7068baae');
-define('PASSWORD2', '157906bab6adf1eadcfddc825ca6090c');
-define('MAILADDRESS', 'mailform@sv16902.xserver.jp');
-define('RECEIVE_MAILADDRESS', 'nagi@mmh-virtual.jp');
-?>
+// script/mailform/test/admin/config/password.php
+// Login secrets stay on the server, not in this file.
+
+$local = __DIR__ . '/password.local.php';
+if (is_file($local)) {
+    require $local;
+    return;
+}
+
+define('ID', getenv('TEST_MAILFORM_ADMIN_ID') ?: '');
+define('PASSWORD', getenv('TEST_MAILFORM_PASSWORD_MD5') ?: '');
+define('PASSWORD2', getenv('TEST_MAILFORM_PASSWORD2_MD5') ?: '');
+define('MAILADDRESS', getenv('TEST_MAILFORM_FROM') ?: '');
+define('RECEIVE_MAILADDRESS', getenv('TEST_MAILFORM_TO') ?: '');

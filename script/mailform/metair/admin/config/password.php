@@ -1,8 +1,15 @@
-
 <?php
-define('ID', 'diorama25');
-define('PASSWORD', '258170d60a1b83e45da7770e7cd9257c');
-define('PASSWORD2', 'b1709e169a34e7afdccc1a0b9e406a87');
-define('MAILADDRESS', 'mailform@sv16902.xserver.jp');
-define('RECEIVE_MAILADDRESS', 'diorama@mmh-virtual.jp');
-?>
+// script/mailform/metair/admin/config/password.php
+// Login secrets stay on the server, not in this file.
+
+$local = __DIR__ . '/password.local.php';
+if (is_file($local)) {
+    require $local;
+    return;
+}
+
+define('ID', getenv('METAIR_MAILFORM_ADMIN_ID') ?: '');
+define('PASSWORD', getenv('METAIR_MAILFORM_PASSWORD_MD5') ?: '');
+define('PASSWORD2', getenv('METAIR_MAILFORM_PASSWORD2_MD5') ?: '');
+define('MAILADDRESS', getenv('METAIR_MAILFORM_FROM') ?: '');
+define('RECEIVE_MAILADDRESS', getenv('METAIR_MAILFORM_TO') ?: '');

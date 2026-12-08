@@ -83,14 +83,31 @@ function store_uploaded_file(array $file): string {
     return 'development/assets/docs/' . $filename;
 }
 
+function is_allowed_material_path(string $path): bool {
+    $path = str_replace('\\', '/', trim($path));
+    if ($path === '' || str_contains($path, "\0")) {
+        return false;
+    }
+    if (!str_starts_with($path, 'development/assets/docs/')) {
+        return false;
+    }
+    return !preg_match('#(^|/)\.\.(/|$)#', $path);
+}
+
 function delete_material_file(?string $path): void {
-    if (empty($path)) {
+    if ($path === null || !is_allowed_material_path($path)) {
         return;
     }
-    $fullPath = __DIR__ . '/../../' . $path;
-    if (file_exists($fullPath)) {
-        @unlink($fullPath);
+    $docsRoot = realpath(__DIR__ . '/../../development/assets/docs');
+    $fullPath = realpath(__DIR__ . '/../../' . $path);
+    if ($docsRoot === false || $fullPath === false || !is_file($fullPath)) {
+        return;
     }
+    $docsPrefix = $docsRoot . DIRECTORY_SEPARATOR;
+    if (!str_starts_with($fullPath, $docsPrefix)) {
+        return;
+    }
+    @unlink($fullPath);
 }
 
 if ($method === 'GET') {
@@ -257,7 +274,11 @@ if ($method === 'PUT' || ($method === 'POST' && !empty($_POST['_method']) && $_P
         $posters[$index]['externalUrl'] = trim($input['externalUrl']);
     }
     if (isset($input['filePath'])) {
-        $posters[$index]['filePath'] = trim($input['filePath']);
+        $filePathInput = trim((string) $input['filePath']);
+        if ($filePathInput !== '' && !is_allowed_material_path($filePathInput)) {
+            json_error('許可されていないファイルパスです');
+        }
+        $posters[$index]['filePath'] = $filePathInput;
     }
     if (isset($input['tags'])) {
         $tags = is_array($input['tags']) ? $input['tags'] : explode(',', $input['tags']);

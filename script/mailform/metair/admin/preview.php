@@ -8,6 +8,7 @@
 //ini_set("display_errors", "On");
 
 //インクルード宣言
+require_once dirname(__FILE__) . '/lib/CLogin.php';
 require_once dirname(__FILE__) . '/lib/CCompatible.php';
 require_once dirname(__FILE__) . '/lib/CXmailform.php';
 require_once dirname(__FILE__) . '/lib/CFormDesign.php';
@@ -71,9 +72,9 @@ if( $strError != '' ){
     }
     $strHTML = '';
     switch( $strPageName ){
-        case 'conf': $strHTML = $mMailForm->getPreviewConfHtml( $mFormDesign->mUseMyDesign, $mFormDesign->mTemplateConf );    break;
-        case 'exit': $strHTML = $mMailForm->getPreviewExitHtml( $mFormDesign->mUseMyDesign, $mFormDesign->mTemplateExit );    break;
-        default:     $strHTML = $mMailForm->getPreviewInputHtml( $mFormDesign->mUseMyDesign, $mFormDesign->mTemplateInput );  break;
+        case 'conf': $strHTML = $mMailForm->getPreviewConfHtml( 0, '' );    break;
+        case 'exit': $strHTML = $mMailForm->getPreviewExitHtml( 0, '' );    break;
+        default:     $strHTML = $mMailForm->getPreviewInputHtml( 0, '' );  break;
     }
 
     //キャッシュ破棄
@@ -82,6 +83,6 @@ if( $strError != '' ){
     //自作テンプレート対策
     $strHTML = CCompatible::str_replace_allowed_arg( '<input type="submit"','<input type="button"',$strHTML );
 
-    echo $mFormDesign->changeDesignHtml( $strHTML, true );
+    echo $strHTML;
 }
 ?>
