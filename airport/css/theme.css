@@ -423,7 +423,7 @@ h1, h2, h3, h4, .hero--split__title, .section-title, .subsection-title,
     radial-gradient(60% 50% at 85% 10%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--primary) 3%, transparent), transparent 40%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.52) 45%, rgba(255, 255, 255, 0.68) 100%),
-    url("../images/plane.webp");
+    url("https://mmh-virtual.jp/_tmp-agent-media/airport/images/plane.webp");
   background-size: auto, auto, auto, cover;
   background-position: center, center, center, center;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
@@ -1538,7 +1538,7 @@ html:not(.js-scroll-anim) .member-showcase__rect {
         color-mix(in srgb, var(--bg) 80%, transparent) 55%,
         color-mix(in srgb, var(--bg) 72%, color-mix(in srgb, var(--primary) 6%, transparent)) 100%
       ),
-      url("../images/accessibility-touch-exploration-800w.webp");
+      url("https://mmh-virtual.jp/_tmp-agent-media/airport/images/accessibility-touch-exploration-800w.webp");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
