@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 
 const FIXTURE_ZIP = path.join(process.cwd(), 'development/simulation/data/recaptcha-e2e.zip');
+const SAMPLE_ZIP = path.join(process.cwd(), 'development/simulation/data/download-sample.zip');
 
 test.describe('富岳 reCAPTCHA v3 ダウンロード', () => {
     test.beforeAll(() => {
@@ -11,6 +12,9 @@ test.describe('富岳 reCAPTCHA v3 ダウンロード', () => {
         fs.mkdirSync(dir, { recursive: true });
         if (!fs.existsSync(FIXTURE_ZIP)) {
             fs.writeFileSync(FIXTURE_ZIP, Buffer.alloc(256 * 1024, 0x5a));
+        }
+        if (!fs.existsSync(SAMPLE_ZIP)) {
+            fs.writeFileSync(SAMPLE_ZIP, Buffer.alloc(512, 0x5a));
         }
     });
 
@@ -27,8 +31,8 @@ test.describe('富岳 reCAPTCHA v3 ダウンロード', () => {
         });
 
         await page.goto('/development/fugaku/');
-        await expect(page.locator('article[data-id="99"]')).toBeVisible({ timeout: 15000 });
-        await page.locator('article[data-id="99"] .dl-btn').click();
+        await expect(page.locator('article[data-id="100"]')).toBeVisible({ timeout: 15000 });
+        await page.locator('article[data-id="100"] .dl-btn').click();
         await page.locator('#fName').fill('テスト');
         await page.locator('#fMail').fill('test@example.com');
         await page.evaluate(() => {
