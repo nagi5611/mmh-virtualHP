@@ -33,7 +33,21 @@
 
   /* ---------- header ---------- */
   .site-head{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:40}
-  .head-inner{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
+  .head-inner{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px;flex-wrap:wrap}
+  .powered-by-fugaku{
+    display:block;
+    width:auto;
+    height:36px;
+    max-width:min(200px,42vw);
+    object-fit:contain;
+    object-position:right center;
+    flex:none;
+    margin-left:auto;
+  }
+  @media (max-width:760px){
+    .powered-by-fugaku{height:30px;max-width:min(168px,46vw)}
+    .head-inner{align-items:flex-end}
+  }
   .brand-block{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
   .portal-link{font-size:12px;letter-spacing:.08em;color:var(--ink-2);line-height:1.2}
   .portal-link:hover,.portal-link:focus-visible{color:var(--accent)}
@@ -56,7 +70,23 @@
   @media (max-width:860px){ .head-nav{display:none} }
 
   /* ---------- hero ---------- */
-  .hero{border-bottom:1px solid var(--line);padding:64px 0 48px}
+  .hero{
+    position:relative;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+    padding:64px 0 48px;
+    background:var(--bg);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:url("assets/fugaku-hero-bg.jpg") center center / cover no-repeat;
+    opacity:.3;
+    pointer-events:none;
+    z-index:0;
+  }
+  .hero > .wrap{position:relative;z-index:1}
   .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:22px}
   .hero h1{font-size:38px;line-height:1.45;font-weight:500;letter-spacing:.01em;max-width:760px}
   @media (max-width:760px){ .hero h1{font-size:27px} .hero{padding:44px 0 36px} }
