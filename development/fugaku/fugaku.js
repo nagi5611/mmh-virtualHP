@@ -253,10 +253,21 @@
 
     /** @type {Deliverable | null} */
     let current = null;
-    /** @type {null | { item: Deliverable; total: number; received: number; rate: number; phase: string; startAt: number; doneAt: number; seed: number }} */
+    /** @type {null | {
+     *   item: Deliverable;
+     *   total: number;
+     *   received: number;
+     *   phase: string;
+     *   startAt: number;
+     *   transferStartAt: number;
+     *   doneAt: number;
+     *   abort: AbortController;
+     *   speedBps: number;
+     *   lastSpeedAt: number;
+     *   lastSpeedBytes: number;
+     *   filename: string;
+     * }} */
     let task = null;
-    let raf = 0;
-    let lastT = 0;
 
     /**
      * @param {Deliverable} item
@@ -356,39 +367,34 @@
     /**
      * @param {Deliverable} item
      */
-    function triggerRealDownload(item) {
-        if (item.filePath) {
-            const a = document.createElement('a');
-            a.href = `../../${item.filePath}`;
-            a.rel = 'noopener';
-            a.download = '';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-        } else if (item.externalUrl) {
-            window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
+    function getDownloadUrl(item) {
+        if (item.externalUrl && /^https?:\/\//i.test(item.externalUrl)) {
+            return item.externalUrl;
         }
+        if (item.filePath) {
+            return new URL(`../../${item.filePath}`, window.location.href).href;
+        }
+        return '';
     }
 
     /**
      * @param {Deliverable} item
      */
-    function beginTransfer(item) {
-        const total = Math.max(item.sizeMB * MB, MB);
-        const rate = Math.min(260, Math.max(4, item.sizeMB / 2.4)) * MB;
-        task = {
-            item,
-            total,
-            received: total * 0.03,
-            rate,
-            phase: 'connect',
-            startAt: performance.now(),
-            doneAt: 0,
-            seed: Math.random() * 10,
-        };
-        $('#tray').classList.remove('is-on', 'is-done');
-        showProgress();
-        setSteps('connect');
+    function suggestedFilename(item) {
+        if (item.filePath) {
+            const base = item.filePath.split('/').pop();
+            if (base) {
+                return base;
+            }
+        }
+        const ext = item.type.toLowerCase();
+        if (ext === 'url') {
+            return item.title;
+        }
+        return `${item.title}.${ext === 'zip' ? 'zip' : ext.toLowerCase()}`;
+    }
+
+    function resetProgressUi() {
         $('#pPct').textContent = '0';
         $('#pFill').style.width = '0%';
         $('#trayFill').style.width = '0%';
@@ -396,98 +402,293 @@
         $('#pSpeed').textContent = '—';
         $('#pEta').textContent = '—';
         $('#pRecv').textContent = '0 MB';
-        $('#trayName').textContent = item.title;
-        updateHash(item);
+    }
 
-        setTimeout(() => {
-            if (!task) {
-                return;
-            }
-            task.phase = 'transfer';
-            task.startAt = performance.now();
-            setSteps('transfer');
-            $('#pPhase').textContent = '転送中';
-            cancelAnimationFrame(raf);
-            lastT = 0;
-            raf = requestAnimationFrame(tick);
-        }, 650);
+    function applyProgressUi() {
+        if (!task) {
+            return;
+        }
+        const ratio = task.total > 0 ? Math.min(1, task.received / task.total) : 0;
+        const pct = Math.floor(ratio * 100);
+        $('#pPct').textContent = String(pct);
+        $('#pFill').style.width = `${ratio * 100}%`;
+        $('#trayFill').style.width = `${pct}%`;
+        const recvMb = task.received / MB;
+        $('#pRecv').textContent = fmtSize(recvMb);
+        $('#trayMeta').textContent = `${fmtSize(recvMb)} / ${fmtSize(task.item.sizeMB)}`;
+        if (task.speedBps > 0 && ratio < 1) {
+            $('#pSpeed').textContent = `${(task.speedBps / MB).toFixed(1)} MB/s`;
+            const remain = Math.max(0, task.total - task.received);
+            const etaSec = remain / task.speedBps;
+            $('#pEta').textContent = etaSec >= 60
+                ? `${Math.ceil(etaSec / 60)} 分`
+                : `${Math.ceil(etaSec)} 秒`;
+        } else {
+            $('#pSpeed').textContent = ratio >= 1 ? '—' : '—';
+            $('#pEta').textContent = task.phase === 'verify' ? '検証中' : '—';
+        }
+        const phaseLabel = task.phase === 'verify' ? '検証中' : '転送中';
+        $('#traySub').textContent = `${pct}% ・ ${phaseLabel}`;
     }
 
     /**
-     * @param {number} t
+     * @param {number} received
      */
-    function tick(t) {
-        if (!task || task.phase !== 'transfer') {
+    function sampleTransferSpeed(received) {
+        if (!task) {
             return;
         }
-        if (!lastT) {
-            lastT = t;
-        }
-        const dt = Math.min(0.12, (t - lastT) / 1000);
-        lastT = t;
-
-        const jitter = 0.82 + 0.28 * (0.5 + 0.5 * Math.sin(t / 320 + task.seed));
-        task.received += task.rate * jitter * dt;
-        const ratio = Math.min(1, task.received / task.total);
-        const pct = Math.floor(ratio * 100);
-
-        $('#pPct').textContent = String(pct);
-        $('#pFill').style.width = ratio * 100 + '%';
-        $('#pRecv').textContent = fmtSize(task.received / MB);
-        $('#pSpeed').textContent = (task.rate * jitter / MB).toFixed(1) + ' MB/s';
-        const remain = (task.total - task.received) / (task.rate * jitter);
-        $('#pEta').textContent = ratio < 1
-            ? (remain >= 60 ? Math.ceil(remain / 60) + ' 分' : Math.ceil(remain) + ' 秒')
-            : '—';
-
-        $('#trayFill').style.width = pct + '%';
-        $('#traySub').textContent = pct + '% ・ 転送中';
-        $('#trayMeta').textContent = `${fmtSize(task.received / MB)} / ${fmtSize(task.item.sizeMB)}`;
-
-        if (ratio >= 1) {
-            finishTransfer();
+        const now = performance.now();
+        if (!task.lastSpeedAt) {
+            task.lastSpeedAt = now;
+            task.lastSpeedBytes = received;
             return;
         }
-        raf = requestAnimationFrame(tick);
+        const dt = (now - task.lastSpeedAt) / 1000;
+        if (dt < 0.2) {
+            return;
+        }
+        const instant = (received - task.lastSpeedBytes) / dt;
+        task.speedBps = task.speedBps > 0 ? task.speedBps * 0.65 + instant * 0.35 : instant;
+        task.lastSpeedAt = now;
+        task.lastSpeedBytes = received;
     }
 
-    function finishTransfer() {
+    /**
+     * @param {string} url
+     * @param {AbortSignal} signal
+     * @param {number} hintBytes
+     */
+    async function resolveTotalBytes(url, signal, hintBytes) {
+        try {
+            const res = await fetch(url, { method: 'HEAD', signal, credentials: 'same-origin' });
+            const cl = res.headers.get('Content-Length');
+            if (cl) {
+                const n = parseInt(cl, 10);
+                if (Number.isFinite(n) && n > 0) {
+                    return n;
+                }
+            }
+        } catch (_) {
+            /* HEAD が使えないホストもある */
+        }
+        return hintBytes;
+    }
+
+    /**
+     * @param {string} url
+     * @param {string} filename
+     * @param {number} totalHint
+     * @param {AbortSignal} signal
+     * @param {(received: number, total: number) => void} onProgress
+     * @returns {Promise<{ received: number; total: number; blob?: Blob; savedToDisk?: boolean }>}
+     */
+    async function downloadWithRealProgress(url, filename, totalHint, signal, onProgress) {
+        const res = await fetch(url, { signal, credentials: 'same-origin' });
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        const total = Number(res.headers.get('Content-Length')) || totalHint;
+        const body = res.body;
+        if (!body) {
+            throw new Error('ReadableStream unavailable');
+        }
+
+        if (typeof window.showSaveFilePicker === 'function') {
+            const handle = await window.showSaveFilePicker({ suggestedName: filename });
+            const writable = await handle.createWritable();
+            const reader = body.getReader();
+            let received = 0;
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) {
+                        break;
+                    }
+                    await writable.write(value);
+                    received += value.byteLength;
+                    onProgress(received, total);
+                }
+                await writable.close();
+            } catch (err) {
+                try {
+                    await writable.abort();
+                } catch (_) {
+                    /* ignore */
+                }
+                throw err;
+            }
+            return { received, total, savedToDisk: true };
+        }
+
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', url);
+            xhr.responseType = 'blob';
+            signal.addEventListener('abort', () => xhr.abort());
+            xhr.onprogress = (e) => {
+                const loaded = e.loaded;
+                const length = e.lengthComputable ? e.total : total;
+                onProgress(loaded, length);
+            };
+            xhr.onload = () => {
+                if (xhr.status < 200 || xhr.status >= 300) {
+                    reject(new Error(`HTTP ${xhr.status}`));
+                    return;
+                }
+                const blob = xhr.response;
+                const received = blob?.size || total;
+                onProgress(received, total);
+                resolve({ received, total, blob });
+            };
+            xhr.onerror = () => reject(new Error('network'));
+            xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
+            xhr.send();
+        });
+    }
+
+    /**
+     * @param {Blob} blob
+     * @param {string} filename
+     */
+    function saveBlob(blob, filename) {
+        const objectUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objectUrl;
+        a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    }
+
+    /**
+     * @param {Deliverable} item
+     */
+    async function beginTransfer(item) {
+        const url = getDownloadUrl(item);
+        if (!url) {
+            if (item.externalUrl) {
+                window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
+            }
+            return;
+        }
+
+        const hintBytes = Math.max(1, Math.round(item.sizeMB * MB));
+        const abort = new AbortController();
+        task = {
+            item,
+            total: hintBytes,
+            received: 0,
+            phase: 'connect',
+            startAt: performance.now(),
+            transferStartAt: 0,
+            doneAt: 0,
+            abort,
+            speedBps: 0,
+            lastSpeedAt: 0,
+            lastSpeedBytes: 0,
+            filename: suggestedFilename(item),
+        };
+        $('#tray').classList.remove('is-on', 'is-done');
+        showProgress();
+        setSteps('connect');
+        resetProgressUi();
+        $('#trayName').textContent = item.title;
+        updateHash(item);
+
+        try {
+            task.total = await resolveTotalBytes(url, abort.signal, hintBytes);
+            task.phase = 'transfer';
+            task.transferStartAt = performance.now();
+            setSteps('transfer');
+            $('#pPhase').textContent = '転送中';
+
+            const result = await downloadWithRealProgress(
+                url,
+                task.filename,
+                task.total,
+                abort.signal,
+                (received, total) => {
+                    if (!task) {
+                        return;
+                    }
+                    if (total > 0) {
+                        task.total = total;
+                    }
+                    task.received = received;
+                    sampleTransferSpeed(received);
+                    applyProgressUi();
+                },
+            );
+
+            if (!task) {
+                return;
+            }
+            await finishTransfer(result);
+        } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') {
+                return;
+            }
+            if (err && typeof err === 'object' && 'name' in err && err.name === 'AbortError') {
+                return;
+            }
+            console.error(err);
+            $('#pPhase').textContent = '転送エラー';
+            $('#pEta').textContent = '接続を確認して再試行';
+            $('#traySub').textContent = 'エラー';
+        }
+    }
+
+    /**
+     * @param {{ received: number; total: number; blob?: Blob; savedToDisk?: boolean }} result
+     */
+    async function finishTransfer(result) {
         if (!task) {
             return;
         }
         task.phase = 'verify';
-        lastT = 0;
+        task.received = result.received;
+        task.total = result.total || task.total;
         setSteps('verify');
         $('#pPct').textContent = '100';
         $('#pFill').style.width = '100%';
+        $('#trayFill').style.width = '100%';
         $('#pSpeed').textContent = '—';
         $('#pEta').textContent = '検証中';
         $('#pPhase').textContent = '整合性を検証中';
-        $('#trayFill').style.width = '100%';
-        $('#traySub').textContent = '100% ・ 検証中';
+        applyProgressUi();
 
-        setTimeout(() => {
-            if (!task) {
-                return;
-            }
-            task.phase = 'done';
-            task.doneAt = performance.now();
-            setSteps('done');
-            $('#pSteps').querySelectorAll('li').forEach(li => {
-                li.classList.remove('is-active');
-                li.classList.add('is-done');
-            });
-            const ext = task.item.type.toLowerCase();
-            $('#dName').textContent = `${task.item.title}.${ext === 'url' ? 'link' : ext}`;
-            $('#dSize').textContent = fmtSize(task.item.sizeMB);
-            const secs = Math.max(1, Math.round((task.doneAt - task.startAt) / 1000));
-            $('#dTime').textContent = `${Math.floor(secs / 60)}分 ${secs % 60}秒`;
-            $('#tray').classList.add('is-done');
-            $('#traySub').textContent = 'ダウンロード完了';
-            $('#trayMeta').textContent = fmtSize(task.item.sizeMB) + ' ・ 検証済み';
-            triggerRealDownload(task.item);
-            showDone();
-        }, 1400);
+        if (result.blob && !result.savedToDisk) {
+            saveBlob(result.blob, task.filename);
+        }
+
+        task.phase = 'done';
+        task.doneAt = performance.now();
+        setSteps('done');
+        $('#pSteps').querySelectorAll('li').forEach(li => {
+            li.classList.remove('is-active');
+            li.classList.add('is-done');
+        });
+        const ext = task.item.type.toLowerCase();
+        $('#dName').textContent = task.filename;
+        $('#dSize').textContent = fmtSize(task.item.sizeMB);
+        const base = task.transferStartAt || task.startAt;
+        const secs = Math.max(1, Math.round((task.doneAt - base) / 1000));
+        $('#dTime').textContent = `${Math.floor(secs / 60)}分 ${secs % 60}秒`;
+        $('#tray').classList.add('is-done');
+        $('#traySub').textContent = 'ダウンロード完了';
+        $('#trayMeta').textContent = `${fmtSize(task.item.sizeMB)} ・ 検証済み`;
+        showDone();
+    }
+
+    function abortTransfer() {
+        if (task?.abort) {
+            task.abort.abort();
+        }
+        task = null;
+        $('#tray').classList.remove('is-on', 'is-done');
     }
 
     function bindEvents() {
@@ -580,9 +781,7 @@
         });
 
         $('#pCancel')?.addEventListener('click', () => {
-            cancelAnimationFrame(raf);
-            task = null;
-            $('#tray').classList.remove('is-on', 'is-done');
+            abortTransfer();
             closeDialog();
             showForm();
         });
@@ -604,9 +803,7 @@
         });
 
         $('#trayClose')?.addEventListener('click', () => {
-            cancelAnimationFrame(raf);
-            task = null;
-            $('#tray').classList.remove('is-on', 'is-done');
+            abortTransfer();
         });
     }
 
