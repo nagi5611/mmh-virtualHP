@@ -14,8 +14,8 @@ const ADMIN_PASSWORD = 'your-secure-password';
 const RECAPTCHA_SITE_KEY = '';
 const RECAPTCHA_SECRET_KEY = '';
 const RECAPTCHA_DOWNLOAD_ACTION = 'fugaku_download';
-/** v3 スコア閾値。一般ユーザーの誤拒否を減らすなら 0.3 前後が目安 */
-const RECAPTCHA_MIN_SCORE = 0.2;
+/** v3 スコア閾値。0 = siteverify 成功のみ（誤拒否が多い間は 0 推奨）。段階的に 0.3 などへ */
+const RECAPTCHA_MIN_SCORE = 0;
 const FUGAKU_DOWNLOAD_TOKEN_TTL = 900;
 /** 自動テスト用。本番では未定義または空にする */
 const RECAPTCHA_E2E_BYPASS_TOKEN = '';

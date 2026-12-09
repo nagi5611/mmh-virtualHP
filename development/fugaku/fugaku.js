@@ -991,7 +991,18 @@
         validate();
 
         loadRecaptchaConfig()
-            .then(cfg => (cfg.siteKey ? ensureRecaptchaScript(cfg.siteKey) : undefined))
+            .then(async (cfg) => {
+                if (!cfg.siteKey) {
+                    return;
+                }
+                await ensureRecaptchaScript(cfg.siteKey);
+                await whenRecaptchaReady();
+                try {
+                    await window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
+                } catch {
+                    // ウォームアップ失敗は無視（送信時に再実行）
+                }
+            })
             .catch(() => {});
     }
 
