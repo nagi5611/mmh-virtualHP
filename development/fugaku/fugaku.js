@@ -340,23 +340,46 @@
      * @param {{ name: string; email: string; itemId: number; title: string; filePath: string }} record
      * @returns {Promise<string>}
      */
-    async function requestAuthorizedDownloadUrl(record) {
-        const recaptchaToken = await executeRecaptchaV3();
+    const RISK_SCORE_ERROR = 'リスクが高いためダウンロードを開始できません';
+
+    /**
+     * @param {{ name: string; email: string; itemId: number; title: string; filePath: string }} record
+     * @param {string} recaptchaToken
+     */
+    async function postDownloadAuthorization(record, recaptchaToken) {
         const res = await fetch('../../dev-admin-unified/api/fugaku-downloads.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...record, recaptchaToken }),
         });
         const payload = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            const msg = payload?.error || payload?.message || 'ダウンロードの許可を取得できませんでした';
-            throw new Error(msg);
+        return { res, payload };
+    }
+
+    async function requestAuthorizedDownloadUrl(record) {
+        const maxAttempts = 2;
+        let lastMsg = 'ダウンロードの許可を取得できませんでした';
+
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            if (attempt > 0) {
+                await new Promise(resolve => setTimeout(resolve, 600));
+            }
+            const recaptchaToken = await executeRecaptchaV3();
+            const { res, payload } = await postDownloadAuthorization(record, recaptchaToken);
+            if (res.ok) {
+                const downloadUrl = payload?.data?.downloadUrl;
+                if (!downloadUrl) {
+                    throw new Error('ダウンロード URL を取得できませんでした');
+                }
+                return new URL(String(downloadUrl), window.location.href).href;
+            }
+            lastMsg = payload?.error || payload?.message || lastMsg;
+            const retryRisk = res.status === 403 && String(lastMsg).includes(RISK_SCORE_ERROR);
+            if (!retryRisk || attempt === maxAttempts - 1) {
+                throw new Error(lastMsg);
+            }
         }
-        const downloadUrl = payload?.data?.downloadUrl;
-        if (!downloadUrl) {
-            throw new Error('ダウンロード URL を取得できませんでした');
-        }
-        return new URL(String(downloadUrl), window.location.href).href;
+        throw new Error(lastMsg);
     }
 
     /**
@@ -930,6 +953,10 @@
         bindEvents();
         render();
         validate();
+
+        loadRecaptchaConfig()
+            .then(cfg => (cfg.siteKey ? ensureRecaptchaScript(cfg.siteKey) : undefined))
+            .catch(() => {});
     }
 
     document.addEventListener('DOMContentLoaded', init);

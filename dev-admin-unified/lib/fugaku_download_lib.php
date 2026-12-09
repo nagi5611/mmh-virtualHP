@@ -93,6 +93,7 @@ function fugaku_verify_recaptcha_v3(
 
     $score = isset($body['score']) ? (float) $body['score'] : 0.0;
     if ($score < $minScore) {
+        error_log(sprintf('fugaku recaptcha score below threshold: %.2f (min %.2f)', $score, $minScore));
         return ['ok' => false, 'error' => 'リスクが高いためダウンロードを開始できません'];
     }
 
