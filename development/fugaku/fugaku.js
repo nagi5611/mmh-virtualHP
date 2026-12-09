@@ -366,14 +366,15 @@
         await ensureRecaptchaScript(cfg.siteKey);
         await whenRecaptchaReady();
 
-        const maxTokenAttempts = 3;
+        const maxTokenAttempts = 4;
         for (let i = 0; i < maxTokenAttempts; i++) {
             if (i > 0) {
-                await new Promise(resolve => setTimeout(resolve, 900));
+                await new Promise(resolve => setTimeout(resolve, 2000));
             }
-            const token = await window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
-            if (typeof token === 'string' && token.trim() !== '') {
-                return token.trim();
+            const raw = await window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
+            const token = typeof raw === 'string' ? raw.trim() : '';
+            if (token !== '') {
+                return token;
             }
         }
         throw new Error(RECAPTCHA_TOKEN_ERROR);
@@ -384,7 +385,7 @@
      * @returns {Promise<string>}
      */
     const RISK_SCORE_ERROR = 'リスクが高いためダウンロードを開始できません';
-    const RETRYABLE_CAPTCHA_ERRORS = [RISK_SCORE_ERROR, RECAPTCHA_TOKEN_ERROR];
+    const RISK_SCORE_USER_HINT = `${RISK_SCORE_ERROR} しばらく時間をおいてページを再読み込みしてから、もう一度お試しください。`;
 
     /**
      * @param {{ name: string; email: string; itemId: number; title: string; filePath: string }} record
@@ -401,37 +402,18 @@
     }
 
     async function requestAuthorizedDownloadUrl(record) {
-        const maxAttempts = 2;
-        let lastMsg = 'ダウンロードの許可を取得できませんでした';
-
-        for (let attempt = 0; attempt < maxAttempts; attempt++) {
-            try {
-                if (attempt > 0) {
-                    await new Promise(resolve => setTimeout(resolve, 1500));
-                }
-                const recaptchaToken = await executeRecaptchaV3();
-                const { res, payload } = await postDownloadAuthorization(record, recaptchaToken);
-                if (res.ok) {
-                    const downloadUrl = payload?.data?.downloadUrl;
-                    if (!downloadUrl) {
-                        throw new Error('ダウンロード URL を取得できませんでした');
-                    }
-                    return new URL(String(downloadUrl), window.location.href).href;
-                }
-                lastMsg = payload?.error || payload?.message || lastMsg;
-                const retryable = res.status === 403
-                    && RETRYABLE_CAPTCHA_ERRORS.some(msg => String(lastMsg).includes(msg));
-                if (!retryable || attempt === maxAttempts - 1) {
-                    throw new Error(lastMsg);
-                }
-            } catch (err) {
-                const msg = err instanceof Error ? err.message : String(err);
-                lastMsg = msg || lastMsg;
-                const retryable = RETRYABLE_CAPTCHA_ERRORS.some(tokenErr => msg.includes(tokenErr));
-                if (!retryable || attempt === maxAttempts - 1) {
-                    throw err;
-                }
+        const recaptchaToken = await executeRecaptchaV3();
+        const { res, payload } = await postDownloadAuthorization(record, recaptchaToken);
+        if (res.ok) {
+            const downloadUrl = payload?.data?.downloadUrl;
+            if (!downloadUrl) {
+                throw new Error('ダウンロード URL を取得できませんでした');
             }
+            return new URL(String(downloadUrl), window.location.href).href;
+        }
+        const lastMsg = payload?.error || payload?.message || 'ダウンロードの許可を取得できませんでした';
+        if (res.status === 403 && String(lastMsg).includes(RISK_SCORE_ERROR)) {
+            throw new Error(RISK_SCORE_USER_HINT);
         }
         throw new Error(lastMsg);
     }

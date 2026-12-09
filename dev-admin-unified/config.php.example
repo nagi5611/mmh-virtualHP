@@ -15,7 +15,7 @@ const RECAPTCHA_SITE_KEY = '';
 const RECAPTCHA_SECRET_KEY = '';
 const RECAPTCHA_DOWNLOAD_ACTION = 'fugaku_download';
 /** v3 スコア閾値。一般ユーザーの誤拒否を減らすなら 0.3 前後が目安 */
-const RECAPTCHA_MIN_SCORE = 0.3;
+const RECAPTCHA_MIN_SCORE = 0.2;
 const FUGAKU_DOWNLOAD_TOKEN_TTL = 900;
 /** 自動テスト用。本番では未定義または空にする */
 const RECAPTCHA_E2E_BYPASS_TOKEN = '';

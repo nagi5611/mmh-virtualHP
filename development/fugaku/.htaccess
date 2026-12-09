@@ -1,0 +1,6 @@
+# 富岳ポータル: 配信ロジック変更時に古い JS が残らないよう短いキャッシュ
+<IfModule mod_headers.c>
+    <FilesMatch "^(fugaku\.js|index\.html)$">
+        Header set Cache-Control "public, max-age=300, must-revalidate"
+    </FilesMatch>
+</IfModule>
