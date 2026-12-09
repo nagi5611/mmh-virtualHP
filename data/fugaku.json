@@ -204,7 +204,7 @@
         "externalUrl": "",
         "thumbnailPath": "",
         "fileSizeMB": 0.25,
-        "published": true,
+        "published": false,
         "createdAt": "2026-12-09T16:00:00+09:00",
         "updatedAt": "2026-12-09T16:00:00+09:00"
     }
