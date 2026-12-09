@@ -782,12 +782,17 @@
             background-color: var(--color-primary-dark);
         }
 
-        /* 防災シミュレーション（富岳）：機房写真を 30% で重ね、Powered by 表示 */
+        /* 防災シミュレーション（富岳）：火災写真は使わず機房写真のみ 30% */
+        .slider-container.light-mode-hero .slide--disaster-sim {
+            background: var(--color-surface-muted);
+            overflow: hidden;
+        }
+
         .slider-container.light-mode-hero .slide--disaster-sim::after {
             content: "";
             position: absolute;
             inset: 0;
-            z-index: 1;
+            z-index: 0;
             background: url("https://mmh-virtual.jp/development/fugaku/assets/fugaku-hero-bg.jpg") center center / cover no-repeat;
             opacity: 0.3;
             pointer-events: none;
@@ -795,6 +800,13 @@
 
         .slider-container.light-mode-hero .slide--disaster-sim .slide-content {
             z-index: 2;
+            color: var(--color-heading);
+        }
+
+        .slider-container.light-mode-hero .slide--disaster-sim .slide-content h2,
+        .slider-container.light-mode-hero .slide--disaster-sim .slide-content p {
+            color: var(--color-text);
+            text-shadow: none;
         }
 
         .powered-by-fugaku-mark {
@@ -4046,7 +4058,6 @@
             <!-- ライトモード用スライダー -->
             <div class="slider-container light-mode-hero">
                 <div class="slide active slide--disaster-sim" data-slide="1">
-                    <img src="https://mmh-virtual.jp/images/階段教棟火災シミュレーション.png" alt="火災シミュレーション">
                     <div class="slide-content">
                         <img class="powered-by-fugaku-mark" src="https://mmh-virtual.jp/development/fugaku/assets/powered-by-fugaku.png" width="200" height="40" alt="Powered by FUGAKU">
                         <h2 data-i18n="slide1Title">防災シミュレーション</h2>
