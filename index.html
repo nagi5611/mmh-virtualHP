@@ -781,6 +781,90 @@
         .slider-container.light-mode-hero .slide-button:hover {
             background-color: var(--color-primary-dark);
         }
+
+        /* 防災シミュレーション（富岳）：機房写真を 30% で重ね、Powered by 表示 */
+        .slider-container.light-mode-hero .slide--disaster-sim::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: url("https://mmh-virtual.jp/development/fugaku/assets/fugaku-hero-bg.jpg") center center / cover no-repeat;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .slider-container.light-mode-hero .slide--disaster-sim .slide-content {
+            z-index: 2;
+        }
+
+        .powered-by-fugaku-mark {
+            display: block;
+            height: 34px;
+            width: auto;
+            max-width: min(196px, 72vw);
+            margin: 0 auto 14px;
+            object-fit: contain;
+        }
+
+        #simulationModal .modal-header--fugaku-brand {
+            background: var(--color-surface);
+            color: var(--color-heading);
+            border-bottom: 1px solid var(--color-border);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        #simulationModal .modal-header--fugaku-brand h2 {
+            flex: 1 1 auto;
+            font-size: 20px;
+            font-weight: 700;
+            min-width: 0;
+        }
+
+        #simulationModal .modal-header--fugaku-brand .powered-by-fugaku-mark {
+            margin: 0;
+            height: 32px;
+            max-width: min(168px, 38vw);
+            flex: none;
+        }
+
+        #simulationModal .modal-header--fugaku-brand .close {
+            color: var(--color-text-muted);
+            flex: none;
+        }
+
+        #simulationModal .simulation-intro-panel {
+            position: relative;
+            overflow: hidden;
+            padding: 22px 18px;
+            margin: 0 0 8px;
+            border-radius: var(--radius-md);
+            background: var(--color-surface-muted);
+        }
+
+        #simulationModal .simulation-intro-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: url("https://mmh-virtual.jp/development/fugaku/assets/fugaku-hero-bg.jpg") center center / cover no-repeat;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        #simulationModal .simulation-intro-panel > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        [data-theme="dark"] #simulationModal .modal-header--fugaku-brand {
+            background: var(--color-surface);
+            border-bottom-color: var(--color-border);
+        }
+
+        [data-theme="dark"] #simulationModal .modal-header--fugaku-brand .close {
+            color: var(--color-text-muted);
+        }
         
         .slider-controls.light-mode-hero {
             position: absolute;
@@ -3961,9 +4045,10 @@
         <section class="hero-slider" id="home">
             <!-- ライトモード用スライダー -->
             <div class="slider-container light-mode-hero">
-                <div class="slide active" data-slide="1">
+                <div class="slide active slide--disaster-sim" data-slide="1">
                     <img src="https://mmh-virtual.jp/images/階段教棟火災シミュレーション.png" alt="火災シミュレーション">
                     <div class="slide-content">
+                        <img class="powered-by-fugaku-mark" src="https://mmh-virtual.jp/development/fugaku/assets/powered-by-fugaku.png" width="200" height="40" alt="Powered by FUGAKU">
                         <h2 data-i18n="slide1Title">防災シミュレーション</h2>
                         <p data-i18n="slide1Desc">理化学研究所の許可のもと、高校生として初めて<br>スーパーコンピュータ「富岳」の正式採択を受けました</p>
                         <button class="slide-button" onclick="openModal('simulation')" data-i18n="slide1Btn">詳しく見る</button>
@@ -4487,8 +4572,9 @@
     <!-- モーダルウィンドウ -->
     <div id="simulationModal" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header modal-header--fugaku-brand">
                 <h2>防災シミュレーション</h2>
+                <img class="powered-by-fugaku-mark" src="https://mmh-virtual.jp/development/fugaku/assets/powered-by-fugaku.png" width="200" height="40" alt="Powered by FUGAKU">
                 <span class="close" onclick="closeModal('simulationModal')">&times;</span>
             </div>
             <div class="modal-body">
@@ -4511,8 +4597,10 @@
                     </div>
                 </div>
                 <div class="modal-description">
-                    <p>理化学研究所の許可を得て、スーパーコンピュータ「富岳」で校舎火災の煙の動きを計算しています。高校生として初めて富岳の正式採択を受け、その採択証明書を手元に、計算結果をメタバース上の避難訓練へ活かしています。</p>
-                    <p>従来の訓練では再現しにくい煙の広がりや視界の悪化を、危険のないバーチャル空間で体験できるようにします。</p>
+                    <div class="simulation-intro-panel">
+                        <p>理化学研究所の許可を得て、スーパーコンピュータ「富岳」で校舎火災の煙の動きを計算しています。高校生として初めて富岳の正式採択を受け、その採択証明書を手元に、計算結果をメタバース上の避難訓練へ活かしています。</p>
+                        <p>従来の訓練では再現しにくい煙の広がりや視界の悪化を、危険のないバーチャル空間で体験できるようにします。</p>
+                    </div>
                     <div style="text-align: center; margin: 30px 0;">
                         <a href="development/" class="modal-link-button">さらに詳しく見る</a>
                     </div>
