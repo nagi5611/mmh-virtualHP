@@ -294,19 +294,48 @@
     /**
      * @param {string} siteKey
      */
+    function whenRecaptchaReady() {
+        return new Promise((resolve, reject) => {
+            if (window.grecaptcha?.ready) {
+                window.grecaptcha.ready(resolve);
+                return;
+            }
+            reject(new Error('reCAPTCHA スクリプトを読み込めませんでした'));
+        });
+    }
+
     function ensureRecaptchaScript(siteKey) {
         if (recaptchaScriptPromise) {
             return recaptchaScriptPromise;
         }
         recaptchaScriptPromise = new Promise((resolve, reject) => {
+            const resolveWhenExecutable = () => {
+                whenRecaptchaReady()
+                    .then(() => {
+                        if (window.grecaptcha?.execute) {
+                            resolve();
+                            return;
+                        }
+                        reject(new Error('reCAPTCHA スクリプトを読み込めませんでした'));
+                    })
+                    .catch(reject);
+            };
+
             if (window.grecaptcha?.execute) {
                 resolve();
                 return;
             }
             const existing = document.querySelector('script[data-recaptcha-v3]');
             if (existing) {
-                existing.addEventListener('load', () => resolve(), { once: true });
-                existing.addEventListener('error', () => reject(new Error('recaptcha script')), { once: true });
+                if (existing.dataset.recaptchaLoaded === '1') {
+                    resolveWhenExecutable();
+                    return;
+                }
+                existing.addEventListener('load', () => {
+                    existing.dataset.recaptchaLoaded = '1';
+                    resolveWhenExecutable();
+                }, { once: true });
+                existing.addEventListener('error', () => reject(new Error('reCAPTCHA スクリプトを読み込めませんでした')), { once: true });
                 return;
             }
             const s = document.createElement('script');
@@ -314,8 +343,11 @@
             s.async = true;
             s.defer = true;
             s.dataset.recaptchaV3 = '1';
-            s.onload = () => resolve();
-            s.onerror = () => reject(new Error('recaptcha script'));
+            s.onload = () => {
+                s.dataset.recaptchaLoaded = '1';
+                resolveWhenExecutable();
+            };
+            s.onerror = () => reject(new Error('reCAPTCHA スクリプトを読み込めませんでした'));
             document.head.appendChild(s);
         });
         return recaptchaScriptPromise;
@@ -324,16 +356,27 @@
     /**
      * @returns {Promise<string>}
      */
+    const RECAPTCHA_TOKEN_ERROR = 'reCAPTCHA トークンを取得できませんでした。ページを再読み込みしてからお試しください。';
+
     async function executeRecaptchaV3() {
         const cfg = await loadRecaptchaConfig();
         if (!cfg.siteKey) {
             throw new Error('reCAPTCHA が設定されていません');
         }
         await ensureRecaptchaScript(cfg.siteKey);
-        await new Promise(resolve => {
-            window.grecaptcha.ready(resolve);
-        });
-        return window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
+        await whenRecaptchaReady();
+
+        const maxTokenAttempts = 3;
+        for (let i = 0; i < maxTokenAttempts; i++) {
+            if (i > 0) {
+                await new Promise(resolve => setTimeout(resolve, 900));
+            }
+            const token = await window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
+            if (typeof token === 'string' && token.trim() !== '') {
+                return token.trim();
+            }
+        }
+        throw new Error(RECAPTCHA_TOKEN_ERROR);
     }
 
     /**
@@ -341,6 +384,7 @@
      * @returns {Promise<string>}
      */
     const RISK_SCORE_ERROR = 'リスクが高いためダウンロードを開始できません';
+    const RETRYABLE_CAPTCHA_ERRORS = [RISK_SCORE_ERROR, RECAPTCHA_TOKEN_ERROR];
 
     /**
      * @param {{ name: string; email: string; itemId: number; title: string; filePath: string }} record
@@ -361,22 +405,32 @@
         let lastMsg = 'ダウンロードの許可を取得できませんでした';
 
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
-            if (attempt > 0) {
-                await new Promise(resolve => setTimeout(resolve, 600));
-            }
-            const recaptchaToken = await executeRecaptchaV3();
-            const { res, payload } = await postDownloadAuthorization(record, recaptchaToken);
-            if (res.ok) {
-                const downloadUrl = payload?.data?.downloadUrl;
-                if (!downloadUrl) {
-                    throw new Error('ダウンロード URL を取得できませんでした');
+            try {
+                if (attempt > 0) {
+                    await new Promise(resolve => setTimeout(resolve, 1500));
                 }
-                return new URL(String(downloadUrl), window.location.href).href;
-            }
-            lastMsg = payload?.error || payload?.message || lastMsg;
-            const retryRisk = res.status === 403 && String(lastMsg).includes(RISK_SCORE_ERROR);
-            if (!retryRisk || attempt === maxAttempts - 1) {
-                throw new Error(lastMsg);
+                const recaptchaToken = await executeRecaptchaV3();
+                const { res, payload } = await postDownloadAuthorization(record, recaptchaToken);
+                if (res.ok) {
+                    const downloadUrl = payload?.data?.downloadUrl;
+                    if (!downloadUrl) {
+                        throw new Error('ダウンロード URL を取得できませんでした');
+                    }
+                    return new URL(String(downloadUrl), window.location.href).href;
+                }
+                lastMsg = payload?.error || payload?.message || lastMsg;
+                const retryable = res.status === 403
+                    && RETRYABLE_CAPTCHA_ERRORS.some(msg => String(lastMsg).includes(msg));
+                if (!retryable || attempt === maxAttempts - 1) {
+                    throw new Error(lastMsg);
+                }
+            } catch (err) {
+                const msg = err instanceof Error ? err.message : String(err);
+                lastMsg = msg || lastMsg;
+                const retryable = RETRYABLE_CAPTCHA_ERRORS.some(tokenErr => msg.includes(tokenErr));
+                if (!retryable || attempt === maxAttempts - 1) {
+                    throw err;
+                }
             }
         }
         throw new Error(lastMsg);

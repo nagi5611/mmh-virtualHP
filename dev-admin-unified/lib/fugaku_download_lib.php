@@ -49,8 +49,14 @@ function fugaku_verify_recaptcha_v3(
     string $expectedAction,
     float $minScore
 ): array {
-    if ($secret === '' || $token === '') {
+    if ($secret === '') {
         return ['ok' => false, 'error' => 'reCAPTCHA が設定されていません'];
+    }
+    if ($token === '') {
+        return [
+            'ok' => false,
+            'error' => 'reCAPTCHA トークンを取得できませんでした。ページを再読み込みしてからお試しください。',
+        ];
     }
 
     if (
