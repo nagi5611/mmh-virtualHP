@@ -269,6 +269,96 @@
      * }} */
     let task = null;
 
+    /** @type {{ siteKey: string; action: string } | null} */
+    let recaptchaConfig = null;
+    /** @type {Promise<void> | null} */
+    let recaptchaScriptPromise = null;
+
+    /**
+     * @returns {Promise<{ siteKey: string; action: string }>}
+     */
+    async function loadRecaptchaConfig() {
+        if (recaptchaConfig?.siteKey) {
+            return recaptchaConfig;
+        }
+        const res = await fetch('../../dev-admin-unified/api/fugaku-public-config.php');
+        const payload = await res.json().catch(() => ({}));
+        const data = payload?.data ?? payload;
+        recaptchaConfig = {
+            siteKey: String(data?.recaptchaSiteKey ?? ''),
+            action: String(data?.recaptchaAction ?? 'fugaku_download'),
+        };
+        return recaptchaConfig;
+    }
+
+    /**
+     * @param {string} siteKey
+     */
+    function ensureRecaptchaScript(siteKey) {
+        if (recaptchaScriptPromise) {
+            return recaptchaScriptPromise;
+        }
+        recaptchaScriptPromise = new Promise((resolve, reject) => {
+            if (window.grecaptcha?.execute) {
+                resolve();
+                return;
+            }
+            const existing = document.querySelector('script[data-recaptcha-v3]');
+            if (existing) {
+                existing.addEventListener('load', () => resolve(), { once: true });
+                existing.addEventListener('error', () => reject(new Error('recaptcha script')), { once: true });
+                return;
+            }
+            const s = document.createElement('script');
+            s.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+            s.async = true;
+            s.defer = true;
+            s.dataset.recaptchaV3 = '1';
+            s.onload = () => resolve();
+            s.onerror = () => reject(new Error('recaptcha script'));
+            document.head.appendChild(s);
+        });
+        return recaptchaScriptPromise;
+    }
+
+    /**
+     * @returns {Promise<string>}
+     */
+    async function executeRecaptchaV3() {
+        const cfg = await loadRecaptchaConfig();
+        if (!cfg.siteKey) {
+            throw new Error('reCAPTCHA が設定されていません');
+        }
+        await ensureRecaptchaScript(cfg.siteKey);
+        await new Promise(resolve => {
+            window.grecaptcha.ready(resolve);
+        });
+        return window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
+    }
+
+    /**
+     * @param {{ name: string; email: string; itemId: number; title: string; filePath: string }} record
+     * @returns {Promise<string>}
+     */
+    async function requestAuthorizedDownloadUrl(record) {
+        const recaptchaToken = await executeRecaptchaV3();
+        const res = await fetch('../../dev-admin-unified/api/fugaku-downloads.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...record, recaptchaToken }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const msg = payload?.error || payload?.message || 'ダウンロードの許可を取得できませんでした';
+            throw new Error(msg);
+        }
+        const downloadUrl = payload?.data?.downloadUrl;
+        if (!downloadUrl) {
+            throw new Error('ダウンロード URL を取得できませんでした');
+        }
+        return new URL(String(downloadUrl), window.location.href).href;
+    }
+
     /**
      * @param {Deliverable} item
      */
@@ -362,19 +452,6 @@
             s += h.toString(16).padStart(8, '0');
         }
         $('#dHash').textContent = s.slice(0, 40) + ' …';
-    }
-
-    /**
-     * @param {Deliverable} item
-     */
-    function getDownloadUrl(item) {
-        if (item.externalUrl && /^https?:\/\//i.test(item.externalUrl)) {
-            return item.externalUrl;
-        }
-        if (item.filePath) {
-            return new URL(`../../${item.filePath}`, window.location.href).href;
-        }
-        return '';
     }
 
     /**
@@ -484,17 +561,16 @@
      * @returns {Promise<{ received: number; total: number; blob?: Blob; savedToDisk?: boolean }>}
      */
     async function downloadWithRealProgress(url, filename, totalHint, signal, onProgress) {
-        const res = await fetch(url, { signal, credentials: 'same-origin' });
-        if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
-        }
-        const total = Number(res.headers.get('Content-Length')) || totalHint;
-        const body = res.body;
-        if (!body) {
-            throw new Error('ReadableStream unavailable');
-        }
-
         if (typeof window.showSaveFilePicker === 'function') {
+            const res = await fetch(url, { signal, credentials: 'same-origin' });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            const total = Number(res.headers.get('Content-Length')) || totalHint;
+            const body = res.body;
+            if (!body) {
+                throw new Error('ReadableStream unavailable');
+            }
             const handle = await window.showSaveFilePicker({ suggestedName: filename });
             const writable = await handle.createWritable();
             const reader = body.getReader();
@@ -521,30 +597,30 @@
             return { received, total, savedToDisk: true };
         }
 
-        return new Promise((resolve, reject) => {
-            const xhr = new XMLHttpRequest();
-            xhr.open('GET', url);
-            xhr.responseType = 'blob';
-            signal.addEventListener('abort', () => xhr.abort());
-            xhr.onprogress = (e) => {
-                const loaded = e.loaded;
-                const length = e.lengthComputable ? e.total : total;
-                onProgress(loaded, length);
-            };
-            xhr.onload = () => {
-                if (xhr.status < 200 || xhr.status >= 300) {
-                    reject(new Error(`HTTP ${xhr.status}`));
-                    return;
-                }
-                const blob = xhr.response;
-                const received = blob?.size || total;
-                onProgress(received, total);
-                resolve({ received, total, blob });
-            };
-            xhr.onerror = () => reject(new Error('network'));
-            xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
-            xhr.send();
-        });
+        const res = await fetch(url, { signal, credentials: 'same-origin' });
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        const total = Number(res.headers.get('Content-Length')) || totalHint;
+        const body = res.body;
+        if (!body) {
+            throw new Error('ReadableStream unavailable');
+        }
+        const reader = body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) {
+                break;
+            }
+            chunks.push(value);
+            received += value.byteLength;
+            onProgress(received, total);
+        }
+        const blob = new Blob(chunks);
+        onProgress(received, total);
+        return { received, total, blob };
     }
 
     /**
@@ -565,9 +641,10 @@
 
     /**
      * @param {Deliverable} item
+     * @param {string} downloadUrl
      */
-    async function beginTransfer(item) {
-        const url = getDownloadUrl(item);
+    async function beginTransfer(item, downloadUrl) {
+        const url = downloadUrl;
         if (!url) {
             if (item.externalUrl) {
                 window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
@@ -667,7 +744,7 @@
         task.phase = 'done';
         task.doneAt = performance.now();
         setSteps('done');
-        $('#pSteps').querySelectorAll('li').forEach(li => {
+        $('#pSteps')?.querySelectorAll('li').forEach(li => {
             li.classList.remove('is-active');
             li.classList.add('is-done');
         });
@@ -768,16 +845,38 @@
                 title: current.title,
                 filePath: current.filePath || '',
             };
+            const prevLabel = submitBtn?.textContent ?? '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '確認中…';
+            }
+            $('#eCaptcha')?.classList.remove('is-on');
             try {
-                await fetch('../../dev-admin-unified/api/fugaku-downloads.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(record),
-                });
+                let downloadUrl = '';
+                if (current.filePath) {
+                    downloadUrl = await requestAuthorizedDownloadUrl(record);
+                } else if (current.externalUrl) {
+                    window.open(current.externalUrl, '_blank', 'noopener,noreferrer');
+                    return;
+                } else {
+                    throw new Error('ダウンロード可能なファイルがありません');
+                }
+                await beginTransfer(current, downloadUrl);
             } catch (err) {
                 console.error(err);
+                $('#eCaptcha')?.classList.add('is-on');
+                if (err instanceof Error && err.message) {
+                    const cap = $('#eCaptcha');
+                    if (cap) {
+                        cap.textContent = err.message;
+                    }
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.textContent = prevLabel;
+                    validate();
+                }
             }
-            beginTransfer(current);
         });
 
         $('#pCancel')?.addEventListener('click', () => {

@@ -188,5 +188,24 @@
         "published": true,
         "createdAt": "2026-12-09T03:50:00+09:00",
         "updatedAt": "2026-12-09T03:50:00+09:00"
+    },
+    {
+        "id": 99,
+        "order": 99,
+        "type": "解析データ",
+        "title": "recaptcha-e2e",
+        "summary": "reCAPTCHA v3 結合テスト用（小容量）",
+        "runDate": "2026-06-01",
+        "scenario": "自動テスト",
+        "tags": [
+            "test"
+        ],
+        "filePath": "development/simulation/data/recaptcha-e2e.zip",
+        "externalUrl": "",
+        "thumbnailPath": "",
+        "fileSizeMB": 0.25,
+        "published": true,
+        "createdAt": "2026-12-09T16:00:00+09:00",
+        "updatedAt": "2026-12-09T16:00:00+09:00"
     }
 ]

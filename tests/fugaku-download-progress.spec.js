@@ -21,6 +21,38 @@ test('実ダウンロード進捗とプログレス表示が同期する', async
         // テストでは保存先ダイアログを出さず XHR 経由で実進捗を検証する
         delete window.showSaveFilePicker;
     });
+    await page.addInitScript(() => {
+        window.grecaptcha = {
+            ready: (fn) => fn(),
+            execute: async () => 'progress-mock-recaptcha-token',
+        };
+    });
+
+    await page.route('**/dev-admin-unified/api/fugaku-downloads.php', async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                status: 'success',
+                data: {
+                    downloadUrl: `${origin}/dev-admin-unified/api/fugaku-download-file.php?token=playwright-mock`,
+                },
+            }),
+        });
+    });
+
+    await page.route('**/dev-admin-unified/api/fugaku-download-file.php*', async (route) => {
+        const body = fs.readFileSync(FIXTURE);
+        await route.fulfill({
+            status: 200,
+            headers: {
+                'Content-Type': 'application/zip',
+                'Content-Length': String(body.length),
+            },
+            body,
+        });
+    });
+
     await page.route('**/data/fugaku.json', async (route) => {
         const body = [
             {
@@ -29,7 +61,7 @@ test('実ダウンロード進捗とプログレス表示が同期する', async
                 type: '解析データ',
                 title: 'progress-mock',
                 tags: ['test'],
-                filePath: 'tests/fixtures/fugaku-dl-mock.zip',
+                filePath: 'development/simulation/data/progress-mock.zip',
                 externalUrl: mockUrl,
                 fileSizeMB: FIXTURE_BYTES / (1024 * 1024),
                 published: true,
