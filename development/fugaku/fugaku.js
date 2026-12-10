@@ -1,7 +1,7 @@
 // development/fugaku/fugaku.js — 富岳成果物ポータル（デザインハンドオフ準拠）
 (() => {
     const MB = 1024 * 1024;
-    const DATA_URL = '../../data/fugaku.json';
+    const DATA_URL = '../../data/fugaku.json?v=20251211';
 
     /** @typedef {'解析データ' | '論文' | '可視化' | 'コード'} Category */
     /** @typedef {{
