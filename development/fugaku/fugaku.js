@@ -634,6 +634,9 @@
      * @param {number} hintBytes
      */
     async function resolveTotalBytes(url, signal, hintBytes) {
+        if (url.includes('fugaku-download-file.php')) {
+            return hintBytes;
+        }
         try {
             const res = await fetch(url, { method: 'HEAD', signal, credentials: 'same-origin' });
             const cl = res.headers.get('Content-Length');

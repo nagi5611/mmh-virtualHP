@@ -206,6 +206,6 @@ $fugakuRecaptchaAction = defined('RECAPTCHA_DOWNLOAD_ACTION') ? RECAPTCHA_DOWNLO
 <?php if ($fugakuRecaptchaSiteKey !== ''): ?>
 <script src="https://www.google.com/recaptcha/api.js?render=<?= htmlspecialchars($fugakuRecaptchaSiteKey, ENT_QUOTES, 'UTF-8') ?>" async defer data-pagespeed-no-defer data-recaptcha-v3="1"></script>
 <?php endif; ?>
-<script src="fugaku.js?v=20251211-4" data-pagespeed-no-defer></script>
+<script src="fugaku.js?v=20251211-5" data-pagespeed-no-defer></script>
 </body>
 </html>
