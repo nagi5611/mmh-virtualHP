@@ -57,8 +57,8 @@ if ($method === 'POST') {
     }
 
     $secret = defined('RECAPTCHA_SECRET_KEY') ? RECAPTCHA_SECRET_KEY : '';
-    $action = defined('RECAPTCHA_DOWNLOAD_ACTION') ? RECAPTCHA_DOWNLOAD_ACTION : 'fugaku_download';
-    $minScore = defined('RECAPTCHA_MIN_SCORE') ? (float) RECAPTCHA_MIN_SCORE : 0.5;
+    $action = defined('RECAPTCHA_DOWNLOAD_ACTION') ? RECAPTCHA_DOWNLOAD_ACTION : 'download';
+    $minScore = defined('RECAPTCHA_MIN_SCORE') ? (float) RECAPTCHA_MIN_SCORE : 0;
     $remoteIp = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 
     $captcha = fugaku_verify_recaptcha_v3($secret, $recaptchaToken, $remoteIp, $action, $minScore);

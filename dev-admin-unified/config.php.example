@@ -9,12 +9,12 @@ if (session_status() === PHP_SESSION_NONE) {
 const ADMIN_USERNAME = 'your-admin-username';
 const ADMIN_PASSWORD = 'your-secure-password';
 
-// Google reCAPTCHA v3（富岳成果物ダウンロード）
-// テスト用キー（ローカル検証）: https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha
+// Google reCAPTCHA v3（富岳成果物ダウンロード・invisible / grecaptcha.execute のみ）
 const RECAPTCHA_SITE_KEY = '';
 const RECAPTCHA_SECRET_KEY = '';
-const RECAPTCHA_DOWNLOAD_ACTION = 'fugaku_download';
-const RECAPTCHA_MIN_SCORE = 0.5;
+const RECAPTCHA_DOWNLOAD_ACTION = 'download';
+/** 0 = siteverify 成功のみ。運用で 0.3 などに上げる場合はスコア閾値 */
+const RECAPTCHA_MIN_SCORE = 0;
 const FUGAKU_DOWNLOAD_TOKEN_TTL = 900;
 /** 自動テスト用。本番では未定義または空にする */
 const RECAPTCHA_E2E_BYPASS_TOKEN = '';
@@ -39,18 +39,6 @@ function admin_login(string $username, string $password): bool {
     return false;
 }
 
-function admin_logout(): void {
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-        $params = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000,
-            $params['path'], $params['domain'],
-            $params['secure'], $params['httponly']
-        );
-    }
-    session_destroy();
-}
-
 function json_response($data, $statusCode = 200): void {
     http_response_code($statusCode);
     header('Content-Type: application/json; charset=utf-8');
@@ -63,5 +51,5 @@ function json_error($message, $statusCode = 400): void {
 }
 
 function json_success($data = [], $message = 'success'): void {
-    json_response(['status' => $message, 'data' => $data]);
+    json_response(['status' => $message, 'data' => $data], 200);
 }

@@ -12,7 +12,8 @@ if ($token === '' || !preg_match('/^[a-f0-9]{48}$/', $token)) {
 }
 
 $tokenFile = __DIR__ . '/../../data/fugaku-download-tokens.json';
-$markUsed = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET';
+$method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+$markUsed = $method === 'GET';
 $row = fugaku_consume_download_token($tokenFile, $token, $markUsed);
 if ($row === null) {
     http_response_code(403);
@@ -48,7 +49,7 @@ if ($size !== false) {
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: private, no-store');
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+if ($method === 'HEAD') {
     exit;
 }
 

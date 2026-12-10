@@ -1,7 +1,7 @@
 // development/fugaku/fugaku.js — 富岳成果物ポータル（デザインハンドオフ準拠）
 (() => {
     const MB = 1024 * 1024;
-    const DATA_URL = '../../data/fugaku.json';
+    const DATA_URL = '../../data/fugaku.json?v=20251211';
 
     /** @typedef {'解析データ' | '論文' | '可視化' | 'コード'} Category */
     /** @typedef {{
@@ -281,12 +281,19 @@
         if (recaptchaConfig?.siteKey) {
             return recaptchaConfig;
         }
+        if (window.__FUGAKU_RECAPTCHA__?.siteKey) {
+            recaptchaConfig = {
+                siteKey: String(window.__FUGAKU_RECAPTCHA__.siteKey),
+                action: String(window.__FUGAKU_RECAPTCHA__.action || 'download'),
+            };
+            return recaptchaConfig;
+        }
         const res = await fetch('../../dev-admin-unified/api/fugaku-public-config.php');
         const payload = await res.json().catch(() => ({}));
         const data = payload?.data ?? payload;
         recaptchaConfig = {
             siteKey: String(data?.recaptchaSiteKey ?? ''),
-            action: String(data?.recaptchaAction ?? 'fugaku_download'),
+            action: String(data?.recaptchaAction ?? 'download'),
         };
         return recaptchaConfig;
     }
@@ -294,19 +301,54 @@
     /**
      * @param {string} siteKey
      */
+    function whenRecaptchaReady() {
+        return new Promise((resolve, reject) => {
+            if (window.grecaptcha?.ready) {
+                window.grecaptcha.ready(resolve);
+                return;
+            }
+            reject(new Error('reCAPTCHA スクリプトを読み込めませんでした'));
+        });
+    }
+
     function ensureRecaptchaScript(siteKey) {
+        document.querySelectorAll('script[src*="recaptcha/api.js"]').forEach(node => {
+            const src = node.getAttribute('src') || '';
+            if (!src.includes('render=')) {
+                node.remove();
+            }
+        });
         if (recaptchaScriptPromise) {
             return recaptchaScriptPromise;
         }
         recaptchaScriptPromise = new Promise((resolve, reject) => {
-            if (window.grecaptcha?.execute) {
+            const resolveWhenExecutable = () => {
+                whenRecaptchaReady()
+                    .then(() => {
+                        if (typeof window.grecaptcha?.execute === 'function') {
+                            resolve();
+                            return;
+                        }
+                        reject(new Error('reCAPTCHA v3 が利用できません。サイトキーが v3 用か、ドメイン登録を確認してください。'));
+                    })
+                    .catch(reject);
+            };
+
+            if (typeof window.grecaptcha?.execute === 'function') {
                 resolve();
                 return;
             }
-            const existing = document.querySelector('script[data-recaptcha-v3]');
+            const existing = document.querySelector('script[data-recaptcha-v3], script[src*="recaptcha/api.js?render="]');
             if (existing) {
-                existing.addEventListener('load', () => resolve(), { once: true });
-                existing.addEventListener('error', () => reject(new Error('recaptcha script')), { once: true });
+                if (existing.dataset.recaptchaLoaded === '1') {
+                    resolveWhenExecutable();
+                    return;
+                }
+                existing.addEventListener('load', () => {
+                    existing.dataset.recaptchaLoaded = '1';
+                    resolveWhenExecutable();
+                }, { once: true });
+                existing.addEventListener('error', () => reject(new Error('reCAPTCHA スクリプトを読み込めませんでした')), { once: true });
                 return;
             }
             const s = document.createElement('script');
@@ -314,8 +356,11 @@
             s.async = true;
             s.defer = true;
             s.dataset.recaptchaV3 = '1';
-            s.onload = () => resolve();
-            s.onerror = () => reject(new Error('recaptcha script'));
+            s.onload = () => {
+                s.dataset.recaptchaLoaded = '1';
+                resolveWhenExecutable();
+            };
+            s.onerror = () => reject(new Error('reCAPTCHA スクリプトを読み込めませんでした'));
             document.head.appendChild(s);
         });
         return recaptchaScriptPromise;
@@ -324,39 +369,91 @@
     /**
      * @returns {Promise<string>}
      */
+    const RECAPTCHA_TOKEN_ERROR = 'reCAPTCHA トークンを取得できませんでした。ページを再読み込みしてからお試しください。';
+    const RECAPTCHA_CHALLENGE_HINT = 'reCAPTCHA の確認（画像選択など）が表示された場合は完了してから、もう一度「同意してダウンロード」を押してください。';
+    const RECAPTCHA_EXECUTE_TIMEOUT_MS = 120000;
+
+    /**
+     * @param {string} siteKey
+     * @param {string} action
+     */
+    function runRecaptchaExecute(siteKey, action) {
+        return Promise.race([
+            window.grecaptcha.execute(siteKey, { action }),
+            new Promise((_, reject) => {
+                setTimeout(() => reject(new Error('RECAPTCHA_TIMEOUT')), RECAPTCHA_EXECUTE_TIMEOUT_MS);
+            }),
+        ]);
+    }
+
     async function executeRecaptchaV3() {
         const cfg = await loadRecaptchaConfig();
         if (!cfg.siteKey) {
             throw new Error('reCAPTCHA が設定されていません');
         }
         await ensureRecaptchaScript(cfg.siteKey);
-        await new Promise(resolve => {
-            window.grecaptcha.ready(resolve);
-        });
-        return window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
+        await whenRecaptchaReady();
+        if (typeof window.grecaptcha?.execute !== 'function') {
+            throw new Error('reCAPTCHA v3 が利用できません（grecaptcha.execute なし）。v3 用サイトキーを config.php に設定してください。');
+        }
+
+        const maxTokenAttempts = 3;
+        for (let i = 0; i < maxTokenAttempts; i++) {
+            if (i > 0) {
+                await new Promise(resolve => setTimeout(resolve, 1500));
+            }
+            try {
+                const raw = await runRecaptchaExecute(cfg.siteKey, cfg.action);
+                const token = typeof raw === 'string' ? raw.trim() : '';
+                if (token !== '') {
+                    return token;
+                }
+            } catch (err) {
+                if (err instanceof Error && err.message === 'RECAPTCHA_TIMEOUT') {
+                    throw new Error(`${RECAPTCHA_CHALLENGE_HINT}（タイムアウト）`);
+                }
+                throw err;
+            }
+        }
+        throw new Error(RECAPTCHA_TOKEN_ERROR);
     }
 
     /**
      * @param {{ name: string; email: string; itemId: number; title: string; filePath: string }} record
      * @returns {Promise<string>}
      */
-    async function requestAuthorizedDownloadUrl(record) {
-        const recaptchaToken = await executeRecaptchaV3();
+    const RISK_SCORE_ERROR = 'リスクが高いためダウンロードを開始できません';
+    const RISK_SCORE_USER_HINT = `${RISK_SCORE_ERROR} しばらく時間をおいてページを再読み込みしてから、もう一度お試しください。`;
+
+    /**
+     * @param {{ name: string; email: string; itemId: number; title: string; filePath: string }} record
+     * @param {string} recaptchaToken
+     */
+    async function postDownloadAuthorization(record, recaptchaToken) {
         const res = await fetch('../../dev-admin-unified/api/fugaku-downloads.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...record, recaptchaToken }),
         });
         const payload = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            const msg = payload?.error || payload?.message || 'ダウンロードの許可を取得できませんでした';
-            throw new Error(msg);
+        return { res, payload };
+    }
+
+    async function requestAuthorizedDownloadUrl(record) {
+        const recaptchaToken = await executeRecaptchaV3();
+        const { res, payload } = await postDownloadAuthorization(record, recaptchaToken);
+        if (res.ok) {
+            const downloadUrl = payload?.data?.downloadUrl;
+            if (!downloadUrl) {
+                throw new Error('ダウンロード URL を取得できませんでした');
+            }
+            return new URL(String(downloadUrl), window.location.href).href;
         }
-        const downloadUrl = payload?.data?.downloadUrl;
-        if (!downloadUrl) {
-            throw new Error('ダウンロード URL を取得できませんでした');
+        const lastMsg = payload?.error || payload?.message || 'ダウンロードの許可を取得できませんでした';
+        if (res.status === 403 && String(lastMsg).includes(RISK_SCORE_ERROR)) {
+            throw new Error(RISK_SCORE_USER_HINT);
         }
-        return new URL(String(downloadUrl), window.location.href).href;
+        throw new Error(lastMsg);
     }
 
     /**
@@ -537,6 +634,9 @@
      * @param {number} hintBytes
      */
     async function resolveTotalBytes(url, signal, hintBytes) {
+        if (url.includes('fugaku-download-file.php')) {
+            return hintBytes;
+        }
         try {
             const res = await fetch(url, { method: 'HEAD', signal, credentials: 'same-origin' });
             const cl = res.headers.get('Content-Length');
@@ -930,6 +1030,21 @@
         bindEvents();
         render();
         validate();
+
+        loadRecaptchaConfig()
+            .then(async (cfg) => {
+                if (!cfg.siteKey) {
+                    return;
+                }
+                await ensureRecaptchaScript(cfg.siteKey);
+                await whenRecaptchaReady();
+                try {
+                    await window.grecaptcha.execute(cfg.siteKey, { action: cfg.action });
+                } catch {
+                    // ウォームアップ失敗は無視（送信時に再実行）
+                }
+            })
+            .catch(() => {});
     }
 
     document.addEventListener('DOMContentLoaded', init);

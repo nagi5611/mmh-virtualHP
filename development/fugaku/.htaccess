@@ -1,0 +1,14 @@
+# 富岳ポータル: 配信ロジック変更時に古い JS が残らないよう短いキャッシュ
+DirectoryIndex index.php index.html
+
+<IfModule mod_headers.c>
+    <FilesMatch "^(fugaku\.js|index\.html|index\.php)$">
+        Header set Cache-Control "public, max-age=300, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# PageSpeed が fugaku.js を結合・劣化させない
+<IfModule mod_pagespeed.c>
+    ModPagespeedDisallow "*/development/fugaku/fugaku.js*"
+    ModPagespeedDisallow "*/development/fugaku/index*"
+</IfModule>
