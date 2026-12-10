@@ -55,11 +55,6 @@
   .brand{display:flex;align-items:center}
   .brand-title{font-size:17px;font-weight:500;letter-spacing:.06em;white-space:nowrap}
   .head-inner{height:auto;min-height:72px;padding-top:10px;padding-bottom:10px}
-  .brand-mark{
-    width:26px;height:26px;background:var(--accent);color:#fff;
-    display:grid;place-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.02em;
-    flex:none;
-  }
   .head-nav{display:flex;align-items:center;gap:30px;font-size:13px;color:var(--ink-2)}
   .head-nav a{position:relative;padding:4px 0;white-space:nowrap}
   .head-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
@@ -170,12 +165,9 @@
   /* ---------- footer ---------- */
   .site-foot{border-top:1px solid var(--line);background:var(--bg-soft);padding:44px 0 54px}
   .foot-inner{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;align-items:flex-start}
-  .foot-brand{display:flex;align-items:center;gap:12px}
-  .foot-brand .brand-mark{width:26px;height:26px;font-size:12px}
-  .foot-brand b{font-size:13px;letter-spacing:.06em}
   .foot-links{display:flex;gap:26px;font-size:11.5px;color:var(--ink-2);flex-wrap:wrap}
   .foot-links a:hover{color:var(--accent)}
-  .foot-note{font-size:10.5px;color:var(--ink-3);margin-top:26px;line-height:1.9;max-width:720px}
+  .foot-note{font-size:10.5px;color:var(--ink-3);margin-top:0;line-height:1.9;max-width:720px}
 
   /* ---------- modal ---------- */
   .overlay{
