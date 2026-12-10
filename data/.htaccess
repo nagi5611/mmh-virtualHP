@@ -1,0 +1,6 @@
+# カタログ変更を早く反映（CDN・ブラウザキャッシュを短く）
+<IfModule mod_headers.c>
+    <Files "fugaku.json">
+        Header set Cache-Control "public, max-age=120, must-revalidate"
+    </Files>
+</IfModule>

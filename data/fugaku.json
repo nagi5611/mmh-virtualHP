@@ -207,5 +207,25 @@
         "published": false,
         "createdAt": "2026-12-09T16:00:00+09:00",
         "updatedAt": "2026-12-09T16:00:00+09:00"
+    },
+    {
+        "id": 100,
+        "order": 100,
+        "type": "解析データ",
+        "title": "【試験用】ダウンロード確認サンプル",
+        "summary": "reCAPTCHA・進捗表示の動作確認用（README のみ・約1KB）",
+        "runDate": "2026-12-10",
+        "scenario": "ポータル動作試験",
+        "tags": [
+            "試験用",
+            "サンプル"
+        ],
+        "filePath": "development/simulation/data/download-sample.zip",
+        "externalUrl": "",
+        "thumbnailPath": "",
+        "fileSizeMB": 0.001,
+        "published": true,
+        "createdAt": "2026-12-10T07:55:00+09:00",
+        "updatedAt": "2026-12-10T07:55:00+09:00"
     }
 ]

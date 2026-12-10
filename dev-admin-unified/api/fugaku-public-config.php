@@ -7,5 +7,6 @@ header('Cache-Control: public, max-age=300');
 
 json_success([
     'recaptchaSiteKey' => defined('RECAPTCHA_SITE_KEY') ? RECAPTCHA_SITE_KEY : '',
-    'recaptchaAction' => defined('RECAPTCHA_DOWNLOAD_ACTION') ? RECAPTCHA_DOWNLOAD_ACTION : 'fugaku_download',
+    'recaptchaAction' => defined('RECAPTCHA_DOWNLOAD_ACTION') ? RECAPTCHA_DOWNLOAD_ACTION : 'download',
+    'recaptchaIntegration' => 'v3_execute',
 ]);

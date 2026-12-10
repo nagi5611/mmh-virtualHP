@@ -49,8 +49,14 @@ function fugaku_verify_recaptcha_v3(
     string $expectedAction,
     float $minScore
 ): array {
-    if ($secret === '' || $token === '') {
+    if ($secret === '') {
         return ['ok' => false, 'error' => 'reCAPTCHA が設定されていません'];
+    }
+    if ($token === '') {
+        return [
+            'ok' => false,
+            'error' => 'reCAPTCHA トークンを取得できませんでした。ページを再読み込みしてからお試しください。',
+        ];
     }
 
     if (
@@ -92,7 +98,7 @@ function fugaku_verify_recaptcha_v3(
     }
 
     $score = isset($body['score']) ? (float) $body['score'] : 0.0;
-    if ($score < $minScore) {
+    if ($minScore > 0 && $score < $minScore) {
         return ['ok' => false, 'error' => 'リスクが高いためダウンロードを開始できません'];
     }
 
