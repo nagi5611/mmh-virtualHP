@@ -3,4 +3,12 @@
     <Files "fugaku.json">
         Header set Cache-Control "public, max-age=120, must-revalidate"
     </Files>
+    <Files "news.json">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </Files>
 </IfModule>
+
+# お知らせのみサーバー側キャッシュ対象外（他パス・ルート .htaccess の設定は変更しない）
+SetEnvIf Request_URI "(?:^|/)data/news\.json$" Ngx_Cache_NoCacheMode=on

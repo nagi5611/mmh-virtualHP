@@ -3318,7 +3318,7 @@
         // ニュースデータをdata/news.jsonから読み込む
         async function loadNewsData() {
             try {
-                const response = await fetch('data/news.json');
+                const response = await fetch(`data/news.json?_=${Date.now()}`, { cache: 'no-store' });
                 const data = await response.json();
                 
                 // orderフィールドで昇順ソート（orderが小さいほど新しい）
