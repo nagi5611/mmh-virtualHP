@@ -146,8 +146,8 @@ function build_fugaku_item_from_input(array $input, ?array $existing = null): ar
   $externalUrl = trim((string) ($input['externalUrl'] ?? ($existing['externalUrl'] ?? '')));
   $thumbnailPath = trim((string) ($input['thumbnailPath'] ?? ($existing['thumbnailPath'] ?? '')));
 
-  if ($filePath === '' && $externalUrl === '' && $existing === null) {
-      json_error('ファイルまたは外部URLのいずれかが必要です');
+  if ($filePath === '' && $existing === null) {
+      json_error('ファイルが必要です');
   }
 
   $publishedRaw = $input['published'] ?? ($existing['published'] ?? true);
@@ -293,8 +293,8 @@ if ($method === 'POST' && empty($_POST['_method'])) {
         $fields['thumbnailPath'] = store_fugaku_upload($thumb, 'thumb', FUGAKU_THUMB_EXTENSIONS);
     }
 
-    if ($fields['filePath'] === '' && $fields['externalUrl'] === '') {
-        json_error('ファイルまたは外部URLのいずれかが必要です');
+    if ($fields['filePath'] === '') {
+        json_error('ファイルが必要です');
     }
 
     $items = load_fugaku();

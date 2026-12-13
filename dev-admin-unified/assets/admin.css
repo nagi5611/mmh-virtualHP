@@ -729,6 +729,71 @@ body {
     background: var(--primary);
 }
 
+.modal-container-wide {
+    max-width: 720px;
+}
+
+.download-history-table-wrap {
+    overflow-x: auto;
+    margin-top: 12px;
+}
+
+.download-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.download-history-table th,
+.download-history-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.download-history-table th {
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+}
+
+.fugaku-drag-handle {
+    cursor: grab;
+    color: var(--text-secondary);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 4px;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.fugaku-item-card .item-card-header {
+    align-items: center;
+}
+
+.fugaku-card-thumb {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.fugaku-download-stat {
+    margin-top: 8px;
+}
+
+.item-actions-wrap {
+    flex-wrap: wrap;
+}
+
+.item-reorder-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 /* ローディング */
 .loading {
     text-align: center;
