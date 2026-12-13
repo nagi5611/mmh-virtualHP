@@ -1,5 +1,15 @@
 /* モバイル向けメタバース共通 UI（ジョイスティック・情報パネル） */
 
+body.mv-aframe-metaverse a-scene {
+    position: fixed;
+    z-index: 0;
+}
+
+body.mv-aframe-metaverse .mv-chrome-top {
+    z-index: 1010 !important;
+    pointer-events: auto !important;
+}
+
 .mv-joystick-zone {
     position: fixed;
     left: 16px;
