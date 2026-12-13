@@ -13,7 +13,8 @@ const state = {
     searchTerm: '',
     filterValue: '',
     sortValue: 'date-desc',
-    sortableInstances: {}
+    sortableInstances: {},
+    downloadHistoryItemId: null
 };
 
 // 初期化
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initNavigation();
     initToolbar();
     initModal();
+    initDownloadHistoryModal();
     loadAllData();
 });
 
@@ -40,6 +42,10 @@ function initNavigation() {
 function switchTab(tab) {
     state.currentTab = tab;
     state.selectedItems.clear();
+
+    if (tab === 'fugaku' && state.sortValue === 'date-desc') {
+        state.sortValue = 'order';
+    }
     
     // ナビゲーション更新
     document.querySelectorAll('.nav-item').forEach(item => {
@@ -141,6 +147,30 @@ function updateToolbar() {
         ['解析データ', '論文', '可視化', 'コード'].forEach(cat => {
             filterSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
         });
+    }
+
+    const sortSelect = document.getElementById('sortSelect');
+    if (state.currentTab === 'fugaku') {
+        sortSelect.innerHTML = `
+            <option value="order">表示順</option>
+            <option value="date-desc">新しい順</option>
+            <option value="date-asc">古い順</option>
+            <option value="title-asc">タイトル順</option>
+        `;
+        if (!['order', 'date-desc', 'date-asc', 'title-asc'].includes(state.sortValue)) {
+            state.sortValue = 'order';
+        }
+        sortSelect.value = state.sortValue;
+    } else {
+        sortSelect.innerHTML = `
+            <option value="date-desc">新しい順</option>
+            <option value="date-asc">古い順</option>
+            <option value="title-asc">タイトル順</option>
+        `;
+        if (state.sortValue === 'order') {
+            state.sortValue = 'date-desc';
+        }
+        sortSelect.value = state.sortValue;
     }
     
     // 一括削除ボタン表示
@@ -494,6 +524,9 @@ function renderFugaku() {
     }
 
     items.sort((a, b) => {
+        if (state.sortValue === 'order') {
+            return (a.order ?? 0) - (b.order ?? 0);
+        }
         if (state.sortValue === 'title-asc') {
             return (a.title || '').localeCompare(b.title || '');
         }
@@ -511,36 +544,41 @@ function renderFugaku() {
         return;
     }
 
+    const sortedAll = [...state.fugaku].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const orderIndexById = new Map(sortedAll.map((entry, index) => [Number(entry.id), index]));
+
     grid.innerHTML = items.map(item => {
         const publishedBadge = item.published ? '' : '<span class="tag" style="background:#fef3c7;color:#92400e">非公開</span>';
         const downloads = (state.fugakuDownloads || []).filter(row => Number(row.itemId) === Number(item.id));
-        const downloadList = downloads.length
-            ? `<ul class="item-meta" style="margin-top:8px;padding-left:1.2em;">${downloads.map(row => `<li>${escapeHtml(row.name || '')} / ${escapeHtml(row.email || '')} / ${escapeHtml(row.downloadedAt || '')} / ${escapeHtml(row.filePath || row.title || '')}</li>`).join('')}</ul>`
-            : '<p class="item-meta" style="margin-top:8px;">ダウンロード記録はありません</p>';
+        const downloadCount = downloads.length;
+        const orderIndex = orderIndexById.get(Number(item.id)) ?? 0;
+        const canMoveLeft = orderIndex > 0;
+        const canMoveRight = orderIndex < sortedAll.length - 1;
         return `
-        <div class="item-card" data-id="${item.id}">
+        <div class="item-card fugaku-item-card" data-id="${item.id}">
             <div class="item-card-header">
                 <div class="item-checkbox">
                     <input type="checkbox" ${state.selectedItems.has(item.id) ? 'checked' : ''}
                            onchange="toggleSelect(${item.id}, this.checked)">
                 </div>
+                <div class="fugaku-drag-handle" title="ドラッグで並び替え" aria-hidden="true">⠿</div>
                 <div class="item-content">
-                    ${item.thumbnailPath ? `<img src="../${escapeHtml(item.thumbnailPath)}" alt="" style="width:100%; height:140px; object-fit:cover; margin-bottom:12px; border-radius:8px; border:1px solid #e2e8f0;">` : ''}
+                    ${item.thumbnailPath ? `<img src="../${escapeHtml(item.thumbnailPath)}" alt="" class="fugaku-card-thumb">` : ''}
                     <div class="item-title">${escapeHtml(item.title)}</div>
                     <div class="item-meta">${escapeHtml(getFugakuTypeLabel(item.type))}${item.runDate ? ` | ${escapeHtml(item.runDate)}` : ''}</div>
-                    ${item.summary ? `<p class="item-meta" style="margin-top:8px;">${escapeHtml(item.summary)}</p>` : ''}
-                    ${downloadList}
-                    <div class="item-tags">
+                    <div class="item-meta fugaku-download-stat">ダウンロード数: <strong>${downloadCount}</strong></div>
+                    <div class="item-tags" style="margin-top:8px;">
                         ${publishedBadge}
-                        ${(item.tags || []).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
                     </div>
                 </div>
             </div>
-            <div class="item-actions">
+            <div class="item-actions item-actions-wrap">
                 ${item.filePath ? `<a href="../${escapeHtml(item.filePath)}" class="item-btn" target="_blank" rel="noopener noreferrer">ファイル</a>` : ''}
-                ${item.externalUrl ? `<a href="${escapeHtml(item.externalUrl)}" class="item-btn" target="_blank" rel="noopener noreferrer">外部リンク</a>` : ''}
-                <button class="item-btn" onclick="editItem(${item.id})">編集</button>
-                <button class="item-btn danger" onclick="deleteItem(${item.id})">削除</button>
+                <button type="button" class="item-btn" onclick="openFugakuDownloadHistory(${item.id})">ダウンロード履歴</button>
+                <button type="button" class="item-btn item-reorder-btn" ${canMoveLeft ? '' : 'disabled'} onclick="moveFugakuItem(${item.id}, -1)" title="前に移動">←</button>
+                <button type="button" class="item-btn item-reorder-btn" ${canMoveRight ? '' : 'disabled'} onclick="moveFugakuItem(${item.id}, 1)" title="後ろに移動">→</button>
+                <button type="button" class="item-btn" onclick="editItem(${item.id})">編集</button>
+                <button type="button" class="item-btn danger" onclick="deleteItem(${item.id})">削除</button>
             </div>
         </div>
     `;
@@ -559,14 +597,22 @@ function initSortable(gridId) {
         state.sortableInstances[gridId].destroy();
     }
     
-    state.sortableInstances[gridId] = Sortable.create(grid, {
+    const sortableOptions = {
         animation: 150,
         ghostClass: 'sortable-ghost',
-        handle: '.item-card',
-        onEnd: function(evt) {
+        onEnd: function() {
             saveOrder();
         }
-    });
+    };
+
+    if (gridId === 'fugakuGrid') {
+        sortableOptions.handle = '.fugaku-drag-handle';
+        sortableOptions.draggable = '.fugaku-item-card';
+    } else {
+        sortableOptions.handle = '.item-card';
+    }
+
+    state.sortableInstances[gridId] = Sortable.create(grid, sortableOptions);
 }
 
 // 並び順保存
@@ -587,6 +633,11 @@ async function saveOrder() {
         
         const result = await response.json();
         if (result.status === 'success') {
+            if (state.currentTab === 'fugaku') {
+                state.sortValue = 'order';
+                const sortSelect = document.getElementById('sortSelect');
+                if (sortSelect) sortSelect.value = 'order';
+            }
             await loadAllData();
             showToast('並び順を保存しました', 'success');
         }
@@ -594,6 +645,40 @@ async function saveOrder() {
         showToast('並び順の保存に失敗しました', 'error');
         console.error(error);
     }
+}
+
+function getFugakuItemsSortedByOrder() {
+    return [...state.fugaku].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+async function saveFugakuOrderIds(orders) {
+    const response = await fetch('api/fugaku.php', {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({orders})
+    });
+    const result = await response.json();
+    if (result.status === 'success') {
+        state.sortValue = 'order';
+        const sortSelect = document.getElementById('sortSelect');
+        if (sortSelect) sortSelect.value = 'order';
+        await loadAllData();
+        showToast('並び順を保存しました', 'success');
+        return true;
+    }
+    showToast(result.error || '並び順の保存に失敗しました', 'error');
+    return false;
+}
+
+async function moveFugakuItem(id, delta) {
+    if (state.currentTab !== 'fugaku') return;
+    const sorted = getFugakuItemsSortedByOrder();
+    const idx = sorted.findIndex((item) => Number(item.id) === Number(id));
+    if (idx < 0) return;
+    const target = idx + delta;
+    if (target < 0 || target >= sorted.length) return;
+    [sorted[idx], sorted[target]] = [sorted[target], sorted[idx]];
+    await saveFugakuOrderIds(sorted.map((item) => item.id));
 }
 
 // 選択トグル
@@ -850,32 +935,17 @@ function getFormHTML(item = null) {
                 <label class="form-label">概要</label>
                 <textarea class="form-textarea" name="summary">${escapeHtml(item?.summary || '')}</textarea>
             </div>
-            <div class="form-group">
-                <label class="form-label">更新日</label>
-                <input type="date" class="form-input" name="runDate" value="${escapeHtml(item?.runDate || '')}">
-            </div>
+            <input type="hidden" name="runDate" value="${getTodayDateString()}">
+            <p class="form-help">更新日は保存時に自動で今日（${escapeHtml(getTodayDateString())}）になります。</p>
             <div class="form-group">
                 <label class="form-label">シナリオ・メモ</label>
                 <textarea class="form-textarea" name="scenario">${escapeHtml(item?.scenario || '')}</textarea>
                 <p class="form-help">公開一覧では、成果物名の下に見出しなしで表示されます。</p>
             </div>
             <div class="form-group">
-                <label class="form-label">形式・容量</label>
-                <input type="file" class="form-input" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.zip">
-                ${item ? '<p class="form-help">変更しない場合は選択不要</p>' : '<p class="form-help">ファイルまたは外部URLのいずれかが必要です</p>'}
-            </div>
-            <div class="form-group">
-                <label class="form-label">サムネイル画像</label>
-                <input type="file" class="form-input" name="thumbnail" accept=".png,.jpg,.jpeg,.webp">
-                ${item?.thumbnailPath ? `<img src="../${escapeHtml(item.thumbnailPath)}" alt="" style="width:100%; max-width:240px; margin-top:12px; border-radius:8px; border:1px solid #e2e8f0;">` : ''}
-            </div>
-            <div class="form-group">
-                <label class="form-label">外部URL</label>
-                <input type="url" class="form-input" name="externalUrl" value="${escapeHtml(item?.externalUrl || '')}" placeholder="https://...">
-            </div>
-            <div class="form-group">
-                <label class="form-label">タグ（カンマ区切り）</label>
-                <input type="text" class="form-input" name="tags" value="${(item?.tags || []).join(', ')}">
+                <label class="form-label required">形式・容量</label>
+                <input type="file" class="form-input" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.zip" ${item ? '' : 'required'}>
+                ${item ? '<p class="form-help">変更しない場合は選択不要</p>' : '<p class="form-help">成果物ファイルを指定してください。</p>'}
             </div>
             <div class="form-group">
                 <input type="hidden" name="published" value="0">
@@ -1071,6 +1141,10 @@ async function handleFormSubmit(e) {
             formData.append('_method', 'PUT');
             formData.append('id', id);
         }
+
+        if (state.currentTab === 'fugaku') {
+            formData.set('runDate', getTodayDateString());
+        }
         
         try {
             const response = await fetch(`api/${state.currentTab}.php`, {
@@ -1124,6 +1198,118 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+function getTodayDateString() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset();
+    const local = new Date(now.getTime() - offset * 60 * 1000);
+    return local.toISOString().slice(0, 10);
+}
+
+function formatDownloadTimestamp(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString('ja-JP', { hour12: false });
+}
+
+function getDownloadsForFugakuItem(itemId) {
+    return (state.fugakuDownloads || []).filter((row) => Number(row.itemId) === Number(itemId));
+}
+
+function initDownloadHistoryModal() {
+    const modal = document.getElementById('downloadHistoryModal');
+    if (!modal) return;
+
+    modal.querySelectorAll('[data-close-download-history]').forEach((el) => {
+        el.addEventListener('click', closeFugakuDownloadHistory);
+    });
+    const closeBtn = document.getElementById('downloadHistoryCloseBtn');
+    if (closeBtn) closeBtn.addEventListener('click', closeFugakuDownloadHistory);
+
+    const csvBtn = document.getElementById('downloadHistoryCsvBtn');
+    if (csvBtn) {
+        csvBtn.addEventListener('click', exportFugakuDownloadHistoryCsv);
+    }
+}
+
+function openFugakuDownloadHistory(itemId) {
+    const item = state.fugaku.find((entry) => Number(entry.id) === Number(itemId));
+    if (!item) return;
+
+    state.downloadHistoryItemId = Number(itemId);
+    const modal = document.getElementById('downloadHistoryModal');
+    const title = document.getElementById('downloadHistoryTitle');
+    const summary = document.getElementById('downloadHistorySummary');
+    const tbody = document.getElementById('downloadHistoryTableBody');
+    const empty = document.getElementById('downloadHistoryEmpty');
+    const tableWrap = document.getElementById('downloadHistoryTableWrap');
+
+    const rows = getDownloadsForFugakuItem(itemId);
+    title.textContent = `ダウンロード履歴: ${item.title}`;
+    summary.textContent = `ダウンロード数: ${rows.length} 件`;
+
+    if (rows.length === 0) {
+        tbody.innerHTML = '';
+        tableWrap.hidden = true;
+        empty.hidden = false;
+    } else {
+        empty.hidden = true;
+        tableWrap.hidden = false;
+        tbody.innerHTML = rows.map((row) => `
+            <tr>
+                <td>${escapeHtml(row.name || '')}</td>
+                <td>${escapeHtml(row.email || '')}</td>
+                <td>${escapeHtml(formatDownloadTimestamp(row.downloadedAt || ''))}</td>
+                <td>${escapeHtml(row.filePath || row.title || '')}</td>
+            </tr>
+        `).join('');
+    }
+
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeFugakuDownloadHistory() {
+    const modal = document.getElementById('downloadHistoryModal');
+    if (!modal) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    state.downloadHistoryItemId = null;
+}
+
+function exportFugakuDownloadHistoryCsv() {
+    const itemId = state.downloadHistoryItemId;
+    if (!itemId) return;
+    const item = state.fugaku.find((entry) => Number(entry.id) === Number(itemId));
+    const rows = getDownloadsForFugakuItem(itemId);
+    const header = ['成果物', '氏名', 'メール', '日時', 'ファイル'];
+    const csvRows = [header, ...rows.map((row) => [
+        item?.title || '',
+        row.name || '',
+        row.email || '',
+        row.downloadedAt || '',
+        row.filePath || row.title || ''
+    ])];
+
+    const escapeCsv = (cell) => {
+        const text = String(cell ?? '');
+        if (/[",\n\r]/.test(text)) {
+            return `"${text.replace(/"/g, '""')}"`;
+        }
+        return text;
+    };
+
+    const csv = `\uFEFF${csvRows.map((line) => line.map(escapeCsv).join(',')).join('\n')}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeTitle = (item?.title || 'fugaku').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+    link.href = url;
+    link.download = `fugaku-downloads-${safeTitle}-${itemId}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
 }
 
 function debounce(func, wait) {

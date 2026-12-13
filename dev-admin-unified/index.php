@@ -219,6 +219,42 @@ admin_require_login();
         </div>
     </div>
 
+    <!-- 富岳: ダウンロード履歴モーダル -->
+    <div class="modal" id="downloadHistoryModal" aria-hidden="true">
+        <div class="modal-overlay" data-close-download-history></div>
+        <div class="modal-container modal-container-wide">
+            <div class="modal-header">
+                <h3 id="downloadHistoryTitle">ダウンロード履歴</h3>
+                <button type="button" class="modal-close" id="downloadHistoryCloseBtn" aria-label="閉じる">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="form-help" id="downloadHistorySummary"></p>
+                <div class="download-history-table-wrap" id="downloadHistoryTableWrap">
+                    <table class="download-history-table" id="downloadHistoryTable">
+                        <thead>
+                            <tr>
+                                <th scope="col">氏名</th>
+                                <th scope="col">メール</th>
+                                <th scope="col">日時</th>
+                                <th scope="col">ファイル</th>
+                            </tr>
+                        </thead>
+                        <tbody id="downloadHistoryTableBody"></tbody>
+                    </table>
+                </div>
+                <p class="item-meta" id="downloadHistoryEmpty" hidden>ダウンロード記録はありません。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="downloadHistoryCsvBtn">CSVエクスポート</button>
+                <button type="button" class="btn btn-primary" data-close-download-history>閉じる</button>
+            </div>
+        </div>
+    </div>
+
     <!-- トーストメッセージ -->
     <div class="toast" id="toast"></div>
 
