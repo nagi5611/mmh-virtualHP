@@ -464,6 +464,71 @@
             z-index: 1001;
         }
         
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 3px;
+            padding: 5px;
+        }
+
+        .hamburger span {
+            width: 20px;
+            height: 2px;
+            background-color: white;
+            transition: 0.3s;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 60px;
+            right: 0;
+            background: rgba(40, 166, 153, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 10px 0 0 10px;
+            padding: 20px;
+            z-index: 1010;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            pointer-events: auto;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+
+        .mobile-menu a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 16px;
+        }
+
+        .mobile-menu a:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px), (pointer: coarse) {
+            .instructions {
+                display: none !important;
+            }
+        }
+
         @media (max-width: 768px) {
             .header h1 {
                 font-size: 18px;
@@ -471,6 +536,14 @@
             
             .header .nav-links {
                 display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .mobile-menu {
+                display: block;
             }
             
             .coordinates-display {
@@ -544,12 +617,22 @@
             <canvas id="canvas"></canvas>
             
             <div class="ui-overlay">
-                <div class="header">
+                <div class="header mv-chrome-top">
                     <h1>校舎全体メタバース</h1>
                     <div class="nav-links">
-                        <a href="../">ホーム</a>
-                        <a onclick="resetCamera()">視点リセット</a>
+                        <a href="../index.html">ホーム</a>
+                        <a href="#" role="button" onclick="event.preventDefault(); resetCamera();">視点リセット</a>
                     </div>
+                    <div class="hamburger" onclick="toggleMobileMenu()">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="mobile-menu mv-chrome-top" id="mobileMenu">
+                    <a href="../index.html">ホーム</a>
+                    <a href="#" role="button" onclick="event.preventDefault(); resetCamera(); closeMobileMenu();">視点リセット</a>
                 </div>
                 
                 <div class="coordinates-display" id="coordinatesDisplay">
@@ -785,9 +868,12 @@
         const moveSpeed = 15; // 校舎全体なので移動速度を少し上げる
         const lookSpeed = 0.002;
         
+        /** ホーム視点のヨー角（左へ 90°） */
+        const HOME_SPAWN_YAW = Math.PI / 2;
+
         // カメラ位置設定（校舎全体に合わせて調整）
         const cameraPositions = {
-            overview: { position: new THREE.Vector3(0, 20, 30), rotation: new THREE.Euler(-0.3, 0, 0) },
+            overview: { position: new THREE.Vector3(71, 26, 10), rotation: new THREE.Euler(-0.3, HOME_SPAWN_YAW, 0) },
             main_building: { position: new THREE.Vector3(10, 5, 15), rotation: new THREE.Euler(0, -0.3, 0) },
             science_building: { position: new THREE.Vector3(-15, 5, 10), rotation: new THREE.Euler(0, 0.5, 0) },
             gymnasium: { position: new THREE.Vector3(5, 8, -20), rotation: new THREE.Euler(-0.2, 0.8, 0) }
@@ -845,9 +931,14 @@
             // イベントリスナー設定
             setupEventListeners();
 
+            if (globalThis.MetaverseTouchUI?.isTouchPreferred?.()) {
+                const instructionsEl = document.querySelector('.instructions');
+                if (instructionsEl) instructionsEl.style.display = 'none';
+            }
+
             if (globalThis.MetaverseTouchUI) {
                 MetaverseTouchUI.mountInfoFab('infoPanel');
-                MetaverseTouchUI.mountJoystick({
+                globalThis.__mvWalkJoystick = MetaverseTouchUI.mountJoystick({
                     onVector({ x, y }) {
                         const threshold = 0.22;
                         moveForward = y < -threshold;
@@ -857,6 +948,8 @@
                     },
                 });
             }
+
+            applyHomeSpawn(false);
             
             // レンダリング開始
             animate();
@@ -903,8 +996,6 @@
             yawObject.add(pitchObject);
             pitchObject.add(camera);
             
-            // yawObjectの初期位置を設定（校舎全体に合わせて高く）
-            yawObject.position.set(71, 26, 10);
             camera.position.set(0, 0, 0);
             
             console.log('カメラ階層設定完了:', {
@@ -1037,6 +1128,7 @@
                         
                         scene.add(schoolModel);
                         modelLoaded = true;
+                        applyHomeSpawn(false);
                         
                         // 読み込み完了表示
                         loadingStatus.textContent = '読み込み完了！';
@@ -1222,22 +1314,48 @@
             }
         }
         
-        // カメラ位置設定
-        function setCameraPosition(positionName) {
-            if (!modelLoaded) return;
-            
+        function applyHomeSpawn(animate) {
+            setCameraPosition('overview', animate);
+        }
+
+        // カメラ位置設定（overview はモデル未読込でもホームへ）
+        function setCameraPosition(positionName, animate) {
+            if (positionName !== 'overview' && !modelLoaded) return;
+
             const position = cameraPositions[positionName];
-            if (position) {
-                yawObject.position.copy(position.position);
-                pitchObject.rotation.x = position.rotation.x;
-                yawObject.rotation.y = position.rotation.y;
+            if (!position) return;
+
+            if (positionName === 'overview' && globalThis.__mvWalkJoystick?.reset) {
+                globalThis.__mvWalkJoystick.reset();
             }
+
+            yawObject.position.copy(position.position);
+            pitchObject.rotation.x = position.rotation.x;
+            yawObject.rotation.y = position.rotation.y;
         }
         
-        // カメラリセット
         function resetCamera() {
-            setCameraPosition('overview');
+            applyHomeSpawn(false);
         }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const hamburger = document.querySelector('.hamburger');
+            if (!mobileMenu || !hamburger) return;
+            mobileMenu.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const hamburger = document.querySelector('.hamburger');
+            if (!mobileMenu || !hamburger) return;
+            mobileMenu.classList.remove('active');
+            hamburger.classList.remove('active');
+        }
+
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.closeMobileMenu = closeMobileMenu;
         
         
         // カメラ座標表示の更新

@@ -5,7 +5,8 @@ body.mv-aframe-metaverse a-scene {
     z-index: 0;
 }
 
-body.mv-aframe-metaverse .mv-chrome-top {
+body.mv-aframe-metaverse .mv-chrome-top,
+.mv-chrome-top {
     z-index: 1010 !important;
     pointer-events: auto !important;
 }
