@@ -712,7 +712,7 @@
             animation="property: scale; to: 1.2 1.2 1.2; dir: alternate; dur: 1000; loop: true; delay: 500">
         </a-sphere>
 
-        <a-entity id="cameraRig" position="0 0 8">
+        <a-entity id="cameraRig" position="0 2 2">
             <a-camera id="camera" look-controls="pointerLockEnabled: false" position="0 0 0">
                 <a-cursor geometry="primitive: ring; radiusInner: 0.01; radiusOuter: 0.02"
                     material="color: #28a699; shader: flat" position="0 0 -1"
@@ -725,11 +725,11 @@
     <!-- UI オーバーレイ -->
     <div class="main-content" id="mainContent">
         <div class="ui-overlay">
-            <div class="header">
+            <div class="header mv-chrome-top">
                 <h1>教室・階段メタバース</h1>
                 <div class="nav-links">
-                    <a href="../">ホーム</a>
-                    <a href="#" onclick="resetCamera()">視点リセット</a>
+                    <a href="../index.html">ホーム</a>
+                    <a href="#" role="button" onclick="event.preventDefault(); resetCamera();">視点リセット</a>
                 </div>
                 <div class="hamburger" onclick="toggleMobileMenu()">
                     <span></span>
@@ -738,9 +738,9 @@
                 </div>
             </div>
 
-            <div class="mobile-menu" id="mobileMenu">
-                <a href="../">ホーム</a>
-                <a href="#" onclick="resetCamera(); closeMobileMenu();">視点リセット</a>
+            <div class="mobile-menu mv-chrome-top" id="mobileMenu">
+                <a href="../index.html">ホーム</a>
+                <a href="#" role="button" onclick="event.preventDefault(); resetCamera(); closeMobileMenu();">視点リセット</a>
             </div>
 
             <div class="info-panel" id="infoPanel">
@@ -1021,6 +1021,7 @@
             modelLoaded = true;
             if (loadingScreen) loadingScreen.style.display = 'none';
             classroomGlbLog('model-ready-ui-dismiss', message || '');
+            applyHomeView(false);
         }
 
         function showClassroomModelLoadError(detail) {
@@ -1110,8 +1111,44 @@
             });
         }, 120_000);
 
-        // カメラ移動関数
+        function applyHomeView(animate) {
+            const cameraRig = document.querySelector('#cameraRig');
+            const camera = document.querySelector('#camera');
+            const home = cameraPositions.overview;
+            if (!cameraRig || !camera || !home) return;
+
+            if (globalThis.__mvWalkJoystick?.reset) {
+                globalThis.__mvWalkJoystick.reset();
+            }
+
+            cameraRig.removeAttribute('animation');
+            camera.removeAttribute('animation');
+
+            if (animate) {
+                cameraRig.setAttribute('animation', {
+                    property: 'position',
+                    to: home.position,
+                    dur: 1200,
+                    easing: 'easeInOutQuad',
+                });
+                camera.setAttribute('animation', {
+                    property: 'rotation',
+                    to: home.rotation,
+                    dur: 1200,
+                    easing: 'easeInOutQuad',
+                });
+            } else {
+                cameraRig.setAttribute('position', home.position);
+                camera.setAttribute('rotation', home.rotation);
+            }
+        }
+
+        // カメラ移動関数（overview はモデル未読込でもホームへ戻せる）
         function moveCamera(position) {
+            if (position === 'overview') {
+                applyHomeView(true);
+                return;
+            }
             if (!modelLoaded) return;
 
             const cameraRig = document.querySelector('#cameraRig');
@@ -1119,28 +1156,27 @@
 
             if (cameraPositions[position]) {
                 const pos = cameraPositions[position];
-
-                // スムーズな移動アニメーション
                 cameraRig.setAttribute('animation', {
                     property: 'position',
                     to: pos.position,
                     dur: 1800,
-                    easing: 'easeInOutQuad'
+                    easing: 'easeInOutQuad',
                 });
-
                 camera.setAttribute('animation', {
                     property: 'rotation',
                     to: pos.rotation,
                     dur: 1800,
-                    easing: 'easeInOutQuad'
+                    easing: 'easeInOutQuad',
                 });
             }
         }
 
-        // カメラリセット
+        // カメラリセット（ホーム視点）
         function resetCamera() {
-            moveCamera('overview');
+            applyHomeView(true);
         }
+
+        globalThis.resetCamera = resetCamera;
 
         // モバイルメニュー表示切り替え
         function toggleMobileMenu() {
@@ -1334,18 +1370,18 @@
             // プリローダーアニメーション開始
             animatePreloader();
 
+            document.body.classList.add('mv-aframe-metaverse');
+
             if (window.MetaverseTouchUI) {
                 MetaverseTouchUI.mountInfoFab('infoPanel');
-                MetaverseTouchUI.mountAframeWalk({ enabled: () => modelLoaded });
+                globalThis.__mvWalkJoystick = MetaverseTouchUI.mountAframeWalk({
+                    enabled: () => modelLoaded,
+                });
             }
 
-            // 初期カメラ位置を設定
-            setTimeout(() => {
-                moveCamera('overview');
-            }, 1000);
+            applyHomeView(false);
         });
     </script>
-    <script src="../metaverse/metaverse-touch-ui.js"></script>
 </body>
 
 </html>
