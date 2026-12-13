@@ -1,0 +1,123 @@
+/* モバイル向けメタバース共通 UI（ジョイスティック・情報パネル） */
+
+.mv-joystick-zone {
+    position: fixed;
+    left: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 120px;
+    height: 120px;
+    pointer-events: auto;
+    touch-action: none;
+    z-index: 1005;
+    display: none;
+}
+
+.mv-joystick-zone.is-active {
+    display: block;
+}
+
+.mv-joystick-base {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(40, 166, 153, 0.25);
+    border: 2px solid rgba(40, 166, 153, 0.55);
+    backdrop-filter: blur(6px);
+}
+
+.mv-joystick-thumb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    border-radius: 50%;
+    background: rgba(40, 166, 153, 0.92);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transform: translate(0, 0);
+    transition: transform 0.05s linear;
+}
+
+.mv-info-fab {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: #28a699;
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1;
+    pointer-events: auto;
+    z-index: 1005;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+}
+
+.mv-info-fab[aria-expanded="true"] {
+    background: #28a699;
+    color: #fff;
+}
+
+.has-mv-vr-button .vr-button {
+    bottom: max(76px, calc(16px + env(safe-area-inset-bottom) + 48px));
+}
+
+.has-mv-vr-button .mv-info-fab {
+    bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.info-panel.mv-info-managed {
+    display: none !important;
+    top: auto !important;
+    transform: none !important;
+}
+
+.info-panel.mv-info-managed.mv-info-open {
+    display: block !important;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(80px, calc(16px + env(safe-area-inset-bottom) + 52px));
+    max-height: min(58vh, 400px);
+    overflow-y: auto;
+    z-index: 1004;
+    max-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 769px) {
+    .mv-joystick-zone.is-active {
+        display: block;
+    }
+
+    .info-panel.mv-info-managed.mv-info-open {
+        left: auto;
+        right: 20px;
+        width: min(340px, calc(100vw - 40px));
+        bottom: max(88px, calc(20px + env(safe-area-inset-bottom) + 48px));
+    }
+}
+
+.mv-info-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1003;
+    pointer-events: auto;
+    display: none;
+}
+
+.mv-info-backdrop.is-visible {
+    display: block;
+}
+
+body.mv-info-panel-open .mv-joystick-zone {
+    display: none !important;
+}
