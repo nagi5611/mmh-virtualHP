@@ -1,16 +1,55 @@
 [
     {
+        "id": 20,
+        "date": "2026.12.03",
+        "text": {
+            "ja": "日本学生科学賞で入選二等を受賞しました！",
+            "en": "I won Japan Student Science Awards Second Prize!",
+            "zh": "我荣获了日本学生科学奖二等奖！"
+        },
+        "order": 0,
+        "tags": [],
+        "createdAt": "2026-12-09T02:29:47+09:00",
+        "updatedAt": "2026-12-09T02:33:45+09:00"
+    },
+    {
+        "id": 19,
+        "date": "2026.09.26",
+        "text": {
+            "ja": "「STI for SDGsアワード」で次世代賞を受賞しました！",
+            "en": "Received the Next Generation Award at the \"STI for SDGs Award\"!",
+            "zh": "荣获“STI for SDGs奖”次世代奖！"
+        },
+        "order": 1,
+        "tags": [],
+        "createdAt": "2026-11-16T00:15:27+09:00",
+        "updatedAt": "2026-11-16T00:15:27+09:00"
+    },
+    {
+        "id": 18,
+        "date": "2026.11.14",
+        "text": {
+            "ja": "「未来社会課題発掘プレゼンコンテスト」で銀賞を受賞しました！",
+            "en": "We won the Silver Award at the \"Future Social Issues Discovery Presentation Contest\"!",
+            "zh": "在“未来社会课题发掘演示大赛”中荣获银奖！"
+        },
+        "order": 2,
+        "tags": [],
+        "createdAt": "2026-11-16T00:14:21+09:00",
+        "updatedAt": "2026-11-16T00:14:21+09:00"
+    },
+    {
         "id": 17,
-        "date": "2026.11.1",
+        "date": "2026.11.01",
         "text": {
             "ja": "「高校生なるほどアイデアコンテスト」でグランプリを受賞しました！",
             "en": "We won the Grand Prize at the \"High School Students' Brilliant Idea Contest\"!",
             "zh": "在“高中生创意大赛”中荣获大奖！"
         },
-        "order": 0,
+        "order": 3,
         "tags": [],
         "createdAt": "2026-11-13T07:45:40+09:00",
-        "updatedAt": "2026-11-13T07:45:40+09:00"
+        "updatedAt": "2026-12-09T02:33:51+09:00"
     },
     {
         "id": 16,
@@ -20,7 +59,7 @@
             "en": "We won second place in the \"SDGs Koshien 2026\"!",
             "zh": "在“SDGs甲子园2026”中获得了亚军！"
         },
-        "order": 1,
+        "order": 4,
         "tags": [],
         "createdAt": "2026-08-25T05:24:29+09:00",
         "updatedAt": "2026-08-25T05:24:29+09:00"
@@ -33,7 +72,7 @@
             "en": "Received an Excellence Award at the Nikkei STEAM Symposium 2026 \"DiS STEAM Seminar\" Contest!",
             "zh": "在日经STEAM研讨会2026“DiS STEAM研讨班”竞赛中荣获优秀奖！"
         },
-        "order": 2,
+        "order": 5,
         "tags": [],
         "createdAt": "2026-07-31T00:00:00Z",
         "updatedAt": "2026-08-02T13:04:05+09:00"
@@ -46,7 +85,7 @@
             "en": "We have been selected to compete in the main competition of the SDGs Koshien 2026 contest!",
             "zh": "我们已确定入围SDGs甲子园2026大赛的决赛！"
         },
-        "order": 3,
+        "order": 6,
         "tags": [],
         "createdAt": "2026-07-31T00:00:00Z",
         "updatedAt": "2026-08-02T13:04:11+09:00"
@@ -59,7 +98,7 @@
             "en": "Received the Judges' Special Award at the Nikkei STEAM Symposium 2026 \"We Ask: What is a Free and Prosperous Future?\" Contest!",
             "zh": "荣获日经STEAM专题讨论会2026“我们追问：什么是自由而富裕的未来？”大赛评委会特别奖！"
         },
-        "order": 4,
+        "order": 7,
         "tags": [],
         "createdAt": "2026-07-31T00:00:00Z",
         "updatedAt": "2026-08-02T13:04:43+09:00"
@@ -72,7 +111,7 @@
             "en": "We passed the document screening for the \"STI for SDGs Award\"!",
             "zh": "通过了“STI for SDGs 奖”的资料筛选！"
         },
-        "order": 5,
+        "order": 8,
         "tags": [],
         "createdAt": "2026-07-29T00:00:00Z",
         "updatedAt": "2026-08-02T13:04:49+09:00"
@@ -85,7 +124,7 @@
             "en": "We passed the first round of screening at the \"Too Free Research® EXPO 2026\"!",
             "zh": "「自由すぎる研究®EXPO2026」我通过了初审！"
         },
-        "order": 6,
+        "order": 9,
         "tags": [],
         "createdAt": "2026-06-15T00:00:00Z",
         "updatedAt": "2026-08-02T13:05:17+09:00"
@@ -98,7 +137,7 @@
             "en": "We received the Best Category Award at the \"International Conference ESD Youth Summit 2025\"!",
             "zh": "在“国际会议 ESD Youth Summit 2025”中荣获类别最优秀奖！"
         },
-        "order": 7,
+        "order": 10,
         "tags": [],
         "createdAt": "2025-12-20T00:00:00Z",
         "updatedAt": "2026-08-26T14:42:42+09:00"
@@ -111,7 +150,7 @@
             "en": "Launched the developer portal site. You can view the latest information from the <a class=\"news-link\" href=\"\/development\/\" target=\"_blank\" rel=\"noopener\">Developer Portal<\/a>.",
             "zh": "发布了开发者门户网站。您可以从<a class=\"news-link\" href=\"\/development\/\" target=\"_blank\" rel=\"noopener\">开发者门户<\/a>查看最新信息。"
         },
-        "order": 8,
+        "order": 11,
         "tags": [
             "開発",
             "サイト"
@@ -127,7 +166,7 @@
             "en": "Presented our activities at \"Ehime SDGs Koshien 2025\".",
             "zh": "在「爱媛SDGs甲子园2025」上展示了我们的活动成果。"
         },
-        "order": 9,
+        "order": 12,
         "tags": [
             "SDGs",
             "発表"
@@ -143,7 +182,7 @@
             "en": "Won the Grand Prize (Minister of Education, Culture, Sports, Science and Technology Award) at \"Nikkei STEAM Symposium 2025: What is a Free and Rich Future?\".",
             "zh": "在「Nikkei STEAM研讨会2025 我们问，自由而丰富的未来是什么？」中获得最优秀文部科学大臣奖。"
         },
-        "order": 10,
+        "order": 13,
         "tags": [
             "受賞",
             "STEAM"
@@ -159,7 +198,7 @@
             "en": "Advanced to the final round of SDGs Koshien.",
             "zh": "进入SDGs甲子园决赛。"
         },
-        "order": 11,
+        "order": 14,
         "tags": [
             "SDGs"
         ],
@@ -174,7 +213,7 @@
             "en": "Our activities were featured on NHK's \"Himepon! High School Tour\".",
             "zh": "我们的活动在NHK「ひめポン！高中巡游」中被介绍。"
         },
-        "order": 12,
+        "order": 15,
         "tags": [
             "メディア",
             "NHK"
@@ -190,7 +229,7 @@
             "en": "Selected as an excellent school at \"Social Challenge Grand Prix\".",
             "zh": "在「社会挑战大奖赛」中被评为优秀学校。"
         },
-        "order": 13,
+        "order": 16,
         "tags": [
             "受賞"
         ],
@@ -205,7 +244,7 @@
             "en": "Presented our activities at Matsuyama Junior Chamber \"Citizens Forum\".",
             "zh": "在松山青年会议所「市民论坛」上展示了我们的活动成果。"
         },
-        "order": 14,
+        "order": 17,
         "tags": [
             "発表"
         ],
@@ -220,7 +259,7 @@
             "en": "Presented our activities at Ehime Digital Twin Forum.",
             "zh": "在爱媛数字孪生论坛上进行了活动发表。"
         },
-        "order": 15,
+        "order": 18,
         "tags": [
             "発表",
             "デジタルツイン"
@@ -236,7 +275,7 @@
             "en": "Won the Special Corporate Sponsor Award at \"Ehime SDGs Koshien 2024\".",
             "zh": "在「爱媛SDGs甲子园2024」中获得协赞企业特别奖。"
         },
-        "order": 16,
+        "order": 19,
         "tags": [
             "受賞",
             "SDGs"
