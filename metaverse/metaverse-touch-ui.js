@@ -49,7 +49,9 @@
                 dx = (dx / dist) * radius;
                 dy = (dy / dist) * radius;
             }
-            setVector(dx / radius, -dy / radius);
+            const normX = dx / radius;
+            const normY = dy / radius;
+            setVector(normX, normY);
         }
 
         zone.addEventListener('pointerdown', (event) => {
@@ -149,8 +151,8 @@
         const threshold = 0.22;
         const apply = () => {
             const { x, y } = joystick.getVector();
-            flags.moveForward = y > threshold;
-            flags.moveBackward = y < -threshold;
+            flags.moveForward = y < -threshold;
+            flags.moveBackward = y > threshold;
             flags.moveLeft = x < -threshold;
             flags.moveRight = x > threshold;
         };

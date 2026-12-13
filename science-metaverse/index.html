@@ -905,8 +905,8 @@
                 MetaverseTouchUI.mountJoystick({
                     onVector({ x, y }) {
                         const threshold = 0.22;
-                        moveForward = y > threshold;
-                        moveBackward = y < -threshold;
+                        moveForward = y < -threshold;
+                        moveBackward = y > threshold;
                         moveLeft = x < -threshold;
                         moveRight = x > threshold;
                     },
