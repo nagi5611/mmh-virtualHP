@@ -123,12 +123,14 @@
             panel.classList.add('mv-info-open');
             backdrop.classList.add('is-visible');
             fab.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('mv-info-panel-open');
         }
 
         function closeInfo() {
             panel.classList.remove('mv-info-open');
             backdrop.classList.remove('is-visible');
             fab.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('mv-info-panel-open');
         }
 
         function toggleInfo() {

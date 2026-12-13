@@ -117,3 +117,7 @@
 .mv-info-backdrop.is-visible {
     display: block;
 }
+
+body.mv-info-panel-open .mv-joystick-zone {
+    display: none !important;
+}
