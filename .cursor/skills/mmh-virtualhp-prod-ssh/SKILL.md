@@ -11,11 +11,11 @@ description: >-
 
 **サイト**: `https://mmh-virtual.jp`（リポジトリ内の公開 URL と一致）
 
-**ホスティング**: エックスサーバー。ドキュメントルートはリモートの `~/public_html`（実パスは環境により `/home/<user>/public_html`）。
+**ホスティング**: エックスサーバー。サイト実体の Git 作業コピーは **`~/mmh-virtual.jp/public_html`**。`~/public_html` は別用途なので混同しない。
 
 ## いつ使うか
 
-- 本番 `public_html` のファイル確認・デプロイ後の検証
+- 本番 `~/mmh-virtual.jp/public_html` のファイル確認・デプロイ後の検証
 - PHP / 静的ファイルの存在確認
 - 本番のみにある設定（`config.php` 等）の有無確認（**内容をチャットに貼らない**）
 
@@ -76,11 +76,20 @@ ssh -i "$KEY_FILE" \
 rm -f "$KEY_FILE"
 ```
 
+## 本番デプロイ（git fast-forward）
+
+```bash
+cd ~/mmh-virtual.jp/public_html
+git fetch origin
+git stash push -u -m "pre-deploy-$(date +%Y%m%d-%H%M%S)"
+git merge --ff-only origin/main
+```
+
 ## リモート作業の慣例
 
-- サイト本体は `public_html/` 配下（リポジトリのコメントでは `public_html/...` パスが前提）。
-- **本番の `config.php` や鍵はリポジトリにコミットしない**（`dev-admin-unified/README.md` と同方針）。
-- デプロイ方法（FTP/rsync/git）は別途ユーザー指示がなければ勝手にフル同期しない。変更前にリモートのバックアップ方針を確認する。
+- サイト本体は `~/mmh-virtual.jp/public_html/`。
+- **本番の `config.php` や鍵はリポジトリにコミットしない**。
+- 退避した差分は `git stash list` で確認してから復元判断する。
 
 ## 対話 SSH（人間がターミナルで繋ぐ場合）
 
