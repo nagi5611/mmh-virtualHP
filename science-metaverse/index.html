@@ -563,6 +563,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="../metaverse/metaverse-touch-ui.css">
+    <script src="../metaverse/metaverse-touch-ui.js"></script>
 </head>
 <body>
     <!-- プリローダー -->
@@ -594,7 +596,6 @@
                 <div class="nav-links">
                     <a href="../">ホーム</a>
                     <a onclick="resetCamera()">視点リセット</a>
-                    <a onclick="toggleInfo()">情報</a>
                 </div>
             </div>
             
@@ -898,6 +899,19 @@
             
             // イベントリスナー設定
             setupEventListeners();
+
+            if (globalThis.MetaverseTouchUI) {
+                MetaverseTouchUI.mountInfoFab('infoPanel');
+                MetaverseTouchUI.mountJoystick({
+                    onVector({ x, y }) {
+                        const threshold = 0.22;
+                        moveForward = y > threshold;
+                        moveBackward = y < -threshold;
+                        moveLeft = x < -threshold;
+                        moveRight = x > threshold;
+                    },
+                });
+            }
             
             // レンダリング開始
             animate();
@@ -1360,16 +1374,6 @@
             setCameraPosition('overview');
         }
         
-        // 情報パネル表示切り替え
-        function toggleInfo() {
-            const infoPanel = document.getElementById('infoPanel');
-            if (infoPanel.style.display === 'none') {
-                infoPanel.style.display = 'block';
-            } else {
-                infoPanel.style.display = 'none';
-            }
-        }
-        
         // カメラ座標表示の更新
         function updateCoordinatesDisplay() {
             const coordinatesDisplay = document.getElementById('coordinatesDisplay');
@@ -1447,7 +1451,6 @@
         // HTMLのonclick属性からアクセスできるようにグローバルスコープに公開
         window.setCameraPosition = setCameraPosition;
         window.resetCamera = resetCamera;
-        window.toggleInfo = toggleInfo;
         
         // ES6モジュールで直接初期化
         document.addEventListener('DOMContentLoaded', () => {

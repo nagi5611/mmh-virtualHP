@@ -668,6 +668,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="../metaverse/metaverse-touch-ui.css">
 </head>
 
 <body>
@@ -729,7 +730,6 @@
                 <div class="nav-links">
                     <a href="../">ホーム</a>
                     <a href="#" onclick="resetCamera()">視点リセット</a>
-                    <a href="#" onclick="toggleInfo()">情報</a>
                 </div>
                 <div class="hamburger" onclick="toggleMobileMenu()">
                     <span></span>
@@ -741,7 +741,6 @@
             <div class="mobile-menu" id="mobileMenu">
                 <a href="../">ホーム</a>
                 <a href="#" onclick="resetCamera(); closeMobileMenu();">視点リセット</a>
-                <a href="#" onclick="toggleMobileInfo(); closeMobileMenu();">情報</a>
             </div>
 
             <div class="info-panel" id="infoPanel">
@@ -759,15 +758,6 @@
                 <div class="loading-spinner"></div>
                 <p>3Dモデルを読み込み中...</p>
             </div>
-
-            <div class="controls">
-                <button class="control-btn" onclick="moveCamera('overview')">全体表示</button>
-                <button class="control-btn" onclick="moveCamera('classroom')">教室</button>
-                <button class="control-btn" onclick="moveCamera('stairs')">階段</button>
-                <button class="control-btn" onclick="moveCamera('corridor')">廊下</button>
-            </div>
-
-
 
             <button class="vr-button" onclick="enterVR()" title="VR体験">
                 🥽
@@ -801,6 +791,7 @@
         </script>
     </div>
 
+    <script src="../metaverse/metaverse-touch-ui.js"></script>
     <script>
         const CLASSROOM_PAGE_BUILD_ID = 'classroom-gym-pattern-2026-03-25a';
         const CLASSROOM_GLB_URL = new URL('../GLBs/classroom_2.glb', window.location.href).href;
@@ -1151,16 +1142,6 @@
             moveCamera('overview');
         }
 
-        // 情報パネル表示切り替え
-        function toggleInfo() {
-            const infoPanel = document.getElementById('infoPanel');
-            if (infoPanel.style.display === 'none') {
-                infoPanel.style.display = 'block';
-            } else {
-                infoPanel.style.display = 'none';
-            }
-        }
-
         // モバイルメニュー表示切り替え
         function toggleMobileMenu() {
             const mobileMenu = document.getElementById('mobileMenu');
@@ -1177,17 +1158,6 @@
 
             mobileMenu.classList.remove('active');
             hamburger.classList.remove('active');
-        }
-
-        // モバイル版情報表示切り替え
-        function toggleMobileInfo() {
-            const infoPanel = document.getElementById('infoPanel');
-
-            if (window.innerWidth <= 768) {
-                infoPanel.classList.toggle('mobile-active');
-            } else {
-                toggleInfo();
-            }
         }
 
         // 画面外クリックでモバイルメニューを閉じる
@@ -1363,6 +1333,11 @@
 
             // プリローダーアニメーション開始
             animatePreloader();
+
+            if (window.MetaverseTouchUI) {
+                MetaverseTouchUI.mountInfoFab('infoPanel');
+                MetaverseTouchUI.mountAframeWalk({ enabled: () => modelLoaded });
+            }
 
             // 初期カメラ位置を設定
             setTimeout(() => {
