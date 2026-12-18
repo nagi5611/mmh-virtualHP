@@ -3458,8 +3458,8 @@
                 cardMemoriesDesc: '給水機, 石碑, 鍵入れ, 南高太鼓など、校内の思い出の品を3Dモデル化。',
                 cardScienceTitle: '理科教棟',
                 cardScienceDesc: '理科教棟全景をドローン空撮で撮影し、3Dデジタル保存が完了しました。',
-                cardMainBuildingTitle: '本館（未）',
-                cardMainBuildingDesc: '卒業生の思い出が詰まった本館の撮影を今後予定しています。',
+                card3dgsCampusTitle: '3D Gaussian Splatting 校舎',
+                card3dgsCampusDesc: 'LCC2形式でスキャンした校舎をブラウザで探索。入場時に構成重視か軽量化を選べます。',
                 // 活動について
                 aboutMissionTitle: '「ばーちゃるず」の使命',
                 aboutMissionText1: '私たちは、134年の歴史を持つ松山南高校の校舎老朽化による取り壊しを機に、メタバースを活用した3Dデジタル保存プロジェクトを開始しました。',
@@ -3610,8 +3610,8 @@
                 cardMemoriesDesc: 'School memorabilia including water fountains, monuments, key holders, and school drums, all preserved in 3D.',
                 cardScienceTitle: 'Science Building',
                 cardScienceDesc: 'The entire science building captured by aerial drone photography and preserved in 3D.',
-                cardMainBuildingTitle: 'Main Building',
-                cardMainBuildingDesc: 'Planned: Photographing the main building filled with graduates\' memories.',
+                card3dgsCampusTitle: '3D Gaussian Splatting Campus',
+                card3dgsCampusDesc: 'Explore the LCC2-scanned campus in your browser. Choose quality or lightweight mode when entering.',
                 // About Section
                 aboutMissionTitle: 'Mission of "Virtuals"',
                 aboutMissionText1: 'We began a 3D digital preservation project using the metaverse when the 134-year-old Matsuyama Minami High School building was scheduled for demolition due to aging.',
@@ -3762,8 +3762,8 @@
                 cardMemoriesDesc: '学校纪念品，包括饮水机、纪念碑、钥匙架和校鼓，均以3D形式保存。',
                 cardScienceTitle: '理科教学楼',
                 cardScienceDesc: '整个理科教学楼通过无人机航拍并以3D形式保存。',
-                cardMainBuildingTitle: '主楼',
-                cardMainBuildingDesc: '计划中：拍摄充满毕业生回忆的主楼。',
+                card3dgsCampusTitle: '3D Gaussian Splatting 校舍',
+                card3dgsCampusDesc: '在浏览器中探索 LCC2 扫描的校舍。进入时可选择画质优先或轻量模式。',
                 // 关于部分
                 aboutMissionTitle: '「Virtuals」的使命',
                 aboutMissionText1: '当拥有134年历史的松山南高中建筑因老化而计划拆除时，我们开始了使用元宇宙的3D数字保存项目。',
@@ -3899,8 +3899,8 @@
                 '[data-i18n="cardMemoriesDesc"]': t.cardMemoriesDesc,
                 '[data-i18n="cardScienceTitle"]': t.cardScienceTitle,
                 '[data-i18n="cardScienceDesc"]': t.cardScienceDesc,
-                '[data-i18n="cardMainBuildingTitle"]': t.cardMainBuildingTitle,
-                '[data-i18n="cardMainBuildingDesc"]': t.cardMainBuildingDesc,
+                '[data-i18n="card3dgsCampusTitle"]': t.card3dgsCampusTitle,
+                '[data-i18n="card3dgsCampusDesc"]': t.card3dgsCampusDesc,
                 '[data-i18n="cardMultiplayerClassroomTitle"]': t.cardMultiplayerClassroomTitle,
                 '[data-i18n="cardMultiplayerClassroomDesc"]': t.cardMultiplayerClassroomDesc,
                 '[data-i18n="cardMultiplayerGymTitle"]': t.cardMultiplayerGymTitle,
@@ -4282,11 +4282,11 @@
                             </div>
                         </div>
                         
-                        <div class="metaverse-card fade-in">
-                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="本館">
+                        <div class="metaverse-card fade-in" onclick="window.location.href='school-3dgs-metaverse/'">
+                            <img src="https://mmh-virtual.jp/images/%E6%A0%A1%E8%88%8E%E5%85%A8%E4%BD%93.png" alt="3DGS校舎メタバース">
                             <div class="metaverse-card-content">
-                                <h3 data-i18n="cardMainBuildingTitle">本館（未）</h3>
-                                <p data-i18n="cardMainBuildingDesc">卒業生の思い出が詰まった本館の撮影を今後予定しています。</p>
+                                <h3 data-i18n="card3dgsCampusTitle">3D Gaussian Splatting 校舎</h3>
+                                <p data-i18n="card3dgsCampusDesc">LCC2形式でスキャンした校舎をブラウザで探索。入場時に構成重視か軽量化を選べます。</p>
                             </div>
                         </div>
 
@@ -5006,7 +5006,7 @@
                 card.addEventListener('click', function() {
                     alert(`${title}は現在開発中です。\n\nNode.jsとWebSocketを使用したマルチプレイヤー機能を実装予定です。\n他のユーザーとリアルタイムでコミュニケーションを取りながら、メタバース空間を楽しめるようになります。\n\n完成まで今しばらくお待ちください。`);
                 });
-            } else if (!title.includes('体育館') && !title.includes('教室') && !title.includes('ドローン') && !title.includes('理科教棟') && !title.includes('思い出の品々') && !title.includes('校舎全体メタバース')) {
+            } else if (!title.includes('体育館') && !title.includes('教室') && !title.includes('ドローン') && !title.includes('理科教棟') && !title.includes('思い出の品々') && !title.includes('校舎全体メタバース') && !title.includes('3D Gaussian Splatting')) {
                 card.addEventListener('click', function() {
                     alert(`${title}のメタバース体験は準備中です。しばらくお待ちください。`);
                 });

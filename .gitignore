@@ -40,5 +40,10 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# 3DGS LCC2（数百MB。本番はサーバーへ別途配置）
+school-3dgs-metaverse/data/ver02/
+school-3dgs-metaverse/data/ver03/
+!school-3dgs-metaverse/data/README.md
+
 # 依存関係
 node_modules/
