@@ -5,8 +5,12 @@ test.describe('school-3dgs-metaverse chooser', () => {
   test('shows two mode cards on entry', async ({ page }) => {
     await page.goto('/school-3dgs-metaverse/');
     await expect(page.getByRole('heading', { name: '表示モードを選んでください' })).toBeVisible();
-    await expect(page.locator('#card-quality')).toHaveAttribute('href', 'index.html?mode=quality');
-    await expect(page.locator('#card-light')).toHaveAttribute('href', 'index.html?mode=light');
+    await expect(page.locator('#hop-quality')).toBeVisible();
+    await expect(page.locator('#hop-light')).toBeVisible();
+    await page.locator('#hop-light').click();
+    await expect(page.locator('#hop-light')).toHaveAttribute('aria-selected', 'true');
+    await page.locator('#hop-enter').click();
+    await expect(page).toHaveURL(/mode=light/);
   });
 
   test('quality mode opens viewer shell with iframe', async ({ page }) => {

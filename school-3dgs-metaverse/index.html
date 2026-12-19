@@ -4,195 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3DGS 校舎メタバース - 松山南高校ばーちゃるず</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-            background: #0a0a0a;
-            color: #f5f5f5;
-            min-height: 100vh;
-        }
-
-        a {
-            color: #7fd4c9;
-        }
-
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: 0.75rem 1.25rem;
-            background: rgba(0, 0, 0, 0.85);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            position: relative;
-            z-index: 2;
-        }
-
-        .top-bar a {
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-
-        .top-bar .title {
-            font-weight: 600;
-            font-size: 0.95rem;
-        }
-
-        .viewer-shell {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            background: #000;
-        }
-
-        .viewer-shell .top-bar {
-            flex-shrink: 0;
-        }
-
-        .viewer-frame-wrap {
-            flex: 1;
-            position: relative;
-            min-height: 0;
-        }
-
-        .viewer-frame-wrap iframe {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
-
-        .attribution {
-            flex-shrink: 0;
-            padding: 0.35rem 1rem;
-            font-size: 0.7rem;
-            color: rgba(255, 255, 255, 0.55);
-            background: rgba(0, 0, 0, 0.9);
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .chooser {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 2.5rem 1.25rem 3rem;
-        }
-
-        .chooser h1 {
-            font-size: clamp(1.35rem, 4vw, 1.85rem);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .chooser .lead {
-            color: rgba(255, 255, 255, 0.72);
-            line-height: 1.65;
-            margin-bottom: 2rem;
-            max-width: 42rem;
-        }
-
-        .mode-grid {
-            display: grid;
-            gap: 1.25rem;
-        }
-
-        @media (min-width: 640px) {
-            .mode-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .mode-card {
-            display: block;
-            text-decoration: none;
-            color: inherit;
-            background: linear-gradient(145deg, #141414 0%, #1a1a1a 100%);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 1.35rem 1.25rem 1.5rem;
-            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .mode-card:hover,
-        .mode-card:focus-visible {
-            border-color: #2da597;
-            transform: translateY(-2px);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-            outline: none;
-        }
-
-        .mode-card h2 {
-            font-size: 1.15rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .mode-card p {
-            font-size: 0.88rem;
-            color: rgba(255, 255, 255, 0.7);
-            line-height: 1.55;
-        }
-
-        .mode-card .cta {
-            display: inline-block;
-            margin-top: 1rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #2da597;
-        }
-
-        .chooser-note {
-            margin-top: 2rem;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.5);
-            line-height: 1.6;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-    </style>
+    <link rel="stylesheet" href="./shell.css">
 </head>
-<body>
-    <div id="chooser-view" class="chooser">
-        <nav class="top-bar" style="position: static; margin: -0.5rem -1.25rem 1.5rem; border-radius: 0;">
-            <a href="../index.html#metaverse">← メタバース一覧</a>
-            <span class="title">3DGS 校舎</span>
-            <span aria-hidden="true"></span>
-        </nav>
+<body class="shell-body">
+    <div id="chooser-view">
+        <header class="site-header">
+            <div class="site-header__inner">
+                <a href="../index.html#metaverse">← メタバース一覧</a>
+                <span class="site-header__title">3DGS 校舎</span>
+                <a href="../index.html">ホーム</a>
+            </div>
+        </header>
+
+        <div class="chooser-page">
         <h1>表示モードを選んでください</h1>
         <p class="lead">
             LCC2 形式の 3D Gaussian Splatting データを、ブラウザ上で探索します。
-            回線や端末に合わせて、軽量化と構成重視のどちらかを選べます。
+            下のホップ（2地点）でモードを選んでから入場してください。
         </p>
-        <div class="mode-grid">
-            <a class="mode-card" id="card-quality" href="index.html?mode=quality">
-                <h2>構成重視メタバース</h2>
-                <p>細部の再現を優先します。通信量の目安は全体で約546MB（81タイル）です。</p>
-                <span class="cta">このモードで入る →</span>
-            </a>
-            <a class="mode-card" id="card-light" href="index.html?mode=light">
-                <h2>軽量化メタバース</h2>
-                <p>初回の表示を優先します。通信量の目安は全体で約233MB（38タイル）です。</p>
-                <span class="cta">このモードで入る →</span>
-            </a>
+
+        <div class="hop-picker" id="hop-picker" role="group" aria-label="表示モードの選択">
+            <div class="hop-rail">
+                <button
+                    type="button"
+                    class="hop-node is-selected"
+                    id="hop-quality"
+                    data-hop-mode="quality"
+                    aria-selected="true"
+                >
+                    <span class="hop-node__marker" aria-hidden="true">01</span>
+                    <span class="hop-node__label">構成重視</span>
+                </button>
+                <button
+                    type="button"
+                    class="hop-node"
+                    id="hop-light"
+                    data-hop-mode="light"
+                    aria-selected="false"
+                >
+                    <span class="hop-node__marker" aria-hidden="true">02</span>
+                    <span class="hop-node__label">軽量化</span>
+                </button>
+            </div>
+
+            <article class="hop-detail" aria-live="polite">
+                <h2 id="hop-detail-title">構成重視メタバース</h2>
+                <p id="hop-detail-body"></p>
+                <span class="hint" id="hop-detail-hint"></span>
+            </article>
+
+            <button type="button" class="hop-enter" id="hop-enter">構成重視メタバースで入る →</button>
         </div>
+
         <p class="chooser-note">
             データ配置形式: Data Organization Format originated from XGRIDS
         </p>
+        </div>
     </div>
 
     <div id="viewer-view" class="viewer-shell hidden" hidden>
-        <header class="top-bar">
-            <a href="index.html">← モードを選び直す</a>
-            <span class="title" id="viewer-mode-label"></span>
-            <a href="../index.html">ホーム</a>
+        <header class="site-header">
+            <div class="site-header__inner">
+                <a href="index.html">← モードを選び直す</a>
+                <span class="site-header__title" id="viewer-mode-label"></span>
+                <a href="../index.html">ホーム</a>
+            </div>
         </header>
         <div class="viewer-frame-wrap" id="viewer-frame-wrap">
             <!-- iframe は JS で生成。XPageSpeed の defer iframe が静的 <iframe> を置換し src が失われるため -->
@@ -202,6 +78,7 @@
 
     <script type="module">
         import { MODES, parseMode, buildViewerSrc } from './modes.js';
+        import { initModeHopPicker } from './chooser.js';
 
         const params = new URLSearchParams(window.location.search);
         const mode = parseMode(params.get('mode'));
@@ -209,11 +86,15 @@
         const viewer = document.getElementById('viewer-view');
         const frameWrap = document.getElementById('viewer-frame-wrap');
         const modeLabel = document.getElementById('viewer-mode-label');
+        const hopPicker = document.getElementById('hop-picker');
 
         if (!mode) {
             chooser.classList.remove('hidden');
             viewer.classList.add('hidden');
             viewer.hidden = true;
+            if (hopPicker) {
+                initModeHopPicker(hopPicker);
+            }
         } else {
             chooser.classList.add('hidden');
             viewer.classList.remove('hidden');

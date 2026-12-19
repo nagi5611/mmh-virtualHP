@@ -1,9 +1,13 @@
 /** @typedef {'light' | 'quality'} ThreeDgsMode */
 
+/** @type {ThreeDgsMode[]} ホップ選択の表示順（左→右） */
+export const MODE_ORDER = ['quality', 'light'];
+
 /** @type {Record<ThreeDgsMode, { label: string, hint: string, content: string, settings: string, poster: string, budget?: string }>} */
 export const MODES = {
     light: {
         label: '軽量化メタバース',
+        description: '初回の表示を優先します。回線や端末が控えめなとき向けです。',
         hint: '通信量の目安 約233MB（38タイル）・初回表示を優先',
         content: '../data/ver02/lcc2-result/20261213matsuyamaminami-2.lcc2',
         settings: '../settings-light.json',
@@ -12,6 +16,7 @@ export const MODES = {
     },
     quality: {
         label: '構成重視メタバース',
+        description: '細部の再現を優先します。データ量は多めですが、校舎の質感に近い体験です。',
         hint: '通信量の目安 約546MB（81タイル）・細部の再現を優先',
         content: '../data/ver03/lcc2-result/20261213matsuyamaminami-3.lcc2',
         settings: '../settings-quality.json',
