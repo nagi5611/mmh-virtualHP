@@ -194,8 +194,8 @@
             <span class="title" id="viewer-mode-label"></span>
             <a href="../index.html">ホーム</a>
         </header>
-        <div class="viewer-frame-wrap">
-            <iframe id="viewer-frame" title="3D Gaussian Splatting ビューア" allow="fullscreen; xr-spatial-tracking"></iframe>
+        <div class="viewer-frame-wrap" id="viewer-frame-wrap">
+            <!-- iframe は JS で生成。XPageSpeed の defer iframe が静的 <iframe> を置換し src が失われるため -->
         </div>
         <p class="attribution">Data Organization Format originated from XGRIDS</p>
     </div>
@@ -207,7 +207,7 @@
         const mode = parseMode(params.get('mode'));
         const chooser = document.getElementById('chooser-view');
         const viewer = document.getElementById('viewer-view');
-        const frame = document.getElementById('viewer-frame');
+        const frameWrap = document.getElementById('viewer-frame-wrap');
         const modeLabel = document.getElementById('viewer-mode-label');
 
         if (!mode) {
@@ -219,7 +219,12 @@
             viewer.classList.remove('hidden');
             viewer.hidden = false;
             modeLabel.textContent = MODES[mode].label;
+            const frame = document.createElement('iframe');
+            frame.id = 'viewer-frame';
+            frame.title = '3D Gaussian Splatting ビューア';
+            frame.setAttribute('allow', 'fullscreen; xr-spatial-tracking');
             frame.src = buildViewerSrc(mode);
+            frameWrap.replaceChildren(frame);
             document.title = `${MODES[mode].label} - 松山南高校ばーちゃるず`;
         }
     </script>
