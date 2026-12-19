@@ -76,20 +76,30 @@ ssh -i "$KEY_FILE" \
 rm -f "$KEY_FILE"
 ```
 
-## 本番デプロイ（git fast-forward）
+## 本番デプロイ（git fast-forward・動的データ保護）
+
+**方針**: 静的コードのみ `origin/main` で更新。お知らせ JSON・富岳成果物・アップロード類は上書きしない。
+
+詳細と対象一覧: リポジトリ `scripts/DEPLOY.md` / `scripts/deploy-dynamic-data.manifest`
 
 ```bash
 cd ~/mmh-virtual.jp/public_html
-git fetch origin
-git stash push -u -m "pre-deploy-$(date +%Y%m%d-%H%M%S)"
-git merge --ff-only origin/main
+bash scripts/xserver-deploy-remote.sh
 ```
+
+Windows / Cloud Agent から:
+
+```powershell
+powershell -File scripts/deploy-xserver-production.ps1
+```
+
+スクリプトは退避 → `git merge --ff-only origin/main` → 復元を行う。**`git stash push -u` は使わない**（未追跡アップロードを退避しない）。
 
 ## リモート作業の慣例
 
 - サイト本体は `~/mmh-virtual.jp/public_html/`。
-- **本番の `config.php` や鍵はリポジトリにコミットしない**。
-- 退避した差分は `git stash list` で確認してから復元判断する。
+- **本番の `config.php` や鍵はリポジトリにコミットしない**（デプロイ manifest でも退避・復元対象）。
+- 動的データのパスは `scripts/deploy-dynamic-data.manifest` を更新して管理する。
 
 ## 対話 SSH（人間がターミナルで繋ぐ場合）
 
