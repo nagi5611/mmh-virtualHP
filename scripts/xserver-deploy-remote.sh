@@ -36,11 +36,9 @@ backup_entry() {
     [ -z "$rel" ] || [ "$rel" = "$spec" ] && return 0
 
     local dest="$BACKUP_DIR/$rel"
+    # dir: は rsync 除外用。Git 未追跡のアップロードは merge で変わらないため退避しない
     if [ "$kind" = "dir" ]; then
-        if [ -d "$rel" ]; then
-            mkdir -p "$(dirname "$dest")"
-            cp -a "$rel" "$dest"
-        fi
+        return 0
     elif [ "$kind" = "file" ]; then
         if [ -f "$rel" ]; then
             mkdir -p "$(dirname "$dest")"
@@ -58,15 +56,7 @@ restore_entry() {
 
     local src="$BACKUP_DIR/$rel"
     if [ "$kind" = "dir" ]; then
-        if [ -d "$src" ]; then
-            mkdir -p "$rel"
-            # 本番の内容を優先（デプロイで消えたアップロードを戻す）
-            if command -v rsync >/dev/null 2>&1; then
-                rsync -a "$src/" "$rel/"
-            else
-                cp -a "$src/." "$rel/"
-            fi
-        fi
+        return 0
     elif [ "$kind" = "file" ]; then
         if [ -f "$src" ]; then
             mkdir -p "$(dirname "$rel")"
