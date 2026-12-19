@@ -1,0 +1,41 @@
+# 本番 public_html でデプロイ（git merge）時に上書きしない動的データ
+# 形式: file:<相対パス> または dir:<相対パス>
+# リポジトリに含まれる静的コード・アセットは main のまま更新される
+
+# --- 統合管理・トップお知らせ（JSON カタログ） ---
+file:data/news.json
+file:data/posters.json
+file:data/contests.json
+file:data/fugaku.json
+file:development/assets/models.json
+
+# --- 富岳ポータル（実行時ログ・トークン） ---
+file:data/fugaku-downloads.json
+file:data/fugaku-download-tokens.json
+
+# --- 富岳・開発ポータルのアップロード成果物 ---
+dir:development/fugaku/files
+dir:development/assets/docs
+dir:development/assets/images
+dir:development/assets/downloads
+dir:development/simulation/data
+
+# --- 3DGS LCC2（Git 管理外・本番のみ配置） ---
+dir:school-3dgs-metaverse/data/ver02
+dir:school-3dgs-metaverse/data/ver03
+
+# --- 大容量 3D（Git 管理外） ---
+dir:GLBs
+
+# --- 空港・AR ダイオラマ（管理 API が更新） ---
+file:airport/data/news.json
+file:airport/data/awards.json
+dir:airport/files/awards
+dir:airport/images/awards
+
+# --- サーバー固有・機密（リポジトリに無くても退避） ---
+file:dev-admin-unified/config.php
+file:dev-admin-unified/gemini_config.php
+file:script/mailform/metair/admin/config/password.local.php
+file:script/mailform/test/admin/config/password.local.php
+file:.user.ini

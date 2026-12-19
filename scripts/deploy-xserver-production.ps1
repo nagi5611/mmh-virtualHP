@@ -1,4 +1,4 @@
-# Deploy mmh-virtual.jp public_html from origin/main and verify 3DGS entry.
+# Deploy mmh-virtual.jp public_html from origin/main (dynamic data protected).
 # Requires env: XSERVER_SSH_PRIVATE_KEY, XSERVER_SERVER_ID
 # Optional env: XSERVER_USER_NAME (default buildtc)
 
@@ -18,9 +18,14 @@ icacls $keyFile /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
 $remoteScript = @'
 set -euo pipefail
 cd ~/mmh-virtual.jp/public_html
-git fetch origin
-git stash push -u -m "pre-deploy-$(date +%Y%m%d-%H%M%S)" || true
-git merge --ff-only origin/main
+git fetch origin main
+if [ -x scripts/xserver-deploy-remote.sh ]; then
+  bash scripts/xserver-deploy-remote.sh
+elif [ -f scripts/xserver-deploy-remote.sh ]; then
+  bash scripts/xserver-deploy-remote.sh
+else
+  git show origin/main:scripts/xserver-deploy-remote.sh | bash
+fi
 test -f school-3dgs-metaverse/index.html && echo deploy_ok=school-3dgs-metaverse
 '@
 
