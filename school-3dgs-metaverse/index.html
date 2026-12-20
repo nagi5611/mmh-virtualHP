@@ -18,14 +18,19 @@
         <div class="viewer-frame-wrap" id="viewer-frame-wrap">
             <!-- iframe は JS で生成。XPageSpeed の defer iframe が静的 <iframe> を置換し src が失われるため -->
         </div>
-        <p class="attribution">Data Organization Format originated from XGRIDS</p>
+        <p class="attribution">大川義賢様の協力によりメタバースを作成しました</p>
     </div>
 
     <script type="module">
-        import { MODES, resolveMode, buildViewerSrc } from './modes.js';
+        import { MODES, DEFAULT_MODE, buildViewerSrc } from './modes.js';
 
-        const params = new URLSearchParams(window.location.search);
-        const mode = resolveMode(params.get('mode'));
+        if (window.location.search) {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.search = '';
+            history.replaceState(null, '', `${cleanUrl.pathname}${cleanUrl.hash}`);
+        }
+
+        const mode = DEFAULT_MODE;
         const frameWrap = document.getElementById('viewer-frame-wrap');
         const modeLabel = document.getElementById('viewer-mode-label');
 
@@ -35,6 +40,16 @@
         frame.title = '3D Gaussian Splatting ビューア';
         frame.setAttribute('allow', 'fullscreen; xr-spatial-tracking');
         frame.src = buildViewerSrc(mode);
+        frame.addEventListener('load', () => {
+            const doc = frame.contentDocument;
+            if (!doc) {
+                return;
+            }
+            const style = doc.createElement('style');
+            style.textContent =
+                '.sse-poster, .sse-loadingWrap { display: none !important; }';
+            doc.head.appendChild(style);
+        });
         frameWrap.replaceChildren(frame);
         document.title = `${MODES[mode].label} - 松山南高校ばーちゃるず`;
     </script>
