@@ -37,14 +37,15 @@
             <!-- iframe は JS で生成。XPageSpeed の defer iframe が静的 <iframe> を置換し src が失われるため -->
         </div>
         <footer class="site-footer">
-            <p class="spawn-coords" id="spawn-coords" aria-label="初期スポーン（位置・向き・視野角）"></p>
-            <p class="attribution">大川義賢様の協力によりメタバースを作成しました</p>
+            <p class="spawn-coords" id="spawn-coords" aria-label="カメラ（位置・向き・視野角）"></p>
+            <p class="attribution">大川技研様の協力によりメタバースを作成しました</p>
         </footer>
     </div>
 
     <script type="module">
-        import { MODES, DEFAULT_MODE, buildViewerSrc, shellSettingsUrl } from './modes.js';
+        import { MODES, DEFAULT_MODE, buildViewerSrc } from './modes.js';
         import { startMetaversePreloader } from '../metaverse/metaverse-preloader.js';
+        import { startCameraHud } from './camera-hud.js';
 
         if (window.location.search) {
             const cleanUrl = new URL(window.location.href);
@@ -88,30 +89,7 @@
             },
         });
 
-        const spawnCoordsEl = document.getElementById('spawn-coords');
-        const settingsUrl = shellSettingsUrl(mode);
-
-        /**
-         * @param {number[]} values
-         */
-        const formatVec3 = (values) => values.map((value) => String(value)).join(', ');
-
-        fetch(settingsUrl)
-            .then((response) => response.json())
-            .then((settings) => {
-                const initial = settings?.cameras?.[0]?.initial;
-                if (!initial || !spawnCoordsEl) {
-                    return;
-                }
-                const fov = initial.fov ?? '—';
-                spawnCoordsEl.textContent =
-                    `位置 position: [${formatVec3(initial.position)}] / 向き target: [${formatVec3(initial.target)}] / 視野角 fov: ${fov}`;
-            })
-            .catch(() => {
-                if (spawnCoordsEl) {
-                    spawnCoordsEl.textContent = '';
-                }
-            });
+        startCameraHud(frame, document.getElementById('spawn-coords'));
     </script>
 </body>
 </html>
