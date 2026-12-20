@@ -14,6 +14,17 @@ test.describe('school-3dgs-metaverse viewer', () => {
     expect(decodeURIComponent(src)).toContain('matsuyamaminami-3.lcc2');
   });
 
+  test('quality settings define main building initial spawn', async ({ request }) => {
+    const response = await request.get('/school-3dgs-metaverse/settings-quality.json');
+    expect(response.ok()).toBeTruthy();
+    const settings = await response.json();
+    expect(settings.cameras[0].initial).toEqual({
+      position: [-7.56, 5.04, 29.11],
+      target: [-9.18, 4.96, 27.94],
+      fov: 85,
+    });
+  });
+
   test('shows DNA preloader for three seconds then reveals viewer', async ({ page }) => {
     await page.goto('/school-3dgs-metaverse/');
     await expect(page.locator('#preloader')).toBeVisible();
