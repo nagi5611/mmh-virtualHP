@@ -50,6 +50,20 @@ export function entryMode() {
  * @param {ThreeDgsMode} mode
  * @returns {string}
  */
+/**
+ * シェルページ（index.html）から settings JSON を取得する URL
+ * @param {ThreeDgsMode} mode
+ * @returns {string}
+ */
+export function shellSettingsUrl(mode) {
+    const rel = MODES[mode].settings.replace(/^\.\.\//, './');
+    return new URL(rel, import.meta.url).href;
+}
+
+/**
+ * @param {ThreeDgsMode} mode
+ * @returns {string}
+ */
 export function buildViewerSrc(mode) {
     const cfg = MODES[mode];
     const params = new URLSearchParams({

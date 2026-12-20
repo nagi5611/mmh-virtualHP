@@ -302,14 +302,39 @@ a {
     border: 0;
 }
 
-.attribution {
+.site-footer {
+    position: relative;
     flex-shrink: 0;
     padding: 0.4rem 1.25rem;
     font-size: 0.7rem;
     color: var(--color-text-muted);
     background: var(--color-surface);
     border-top: 1px solid var(--color-border);
+}
+
+.site-footer .attribution {
+    margin: 0;
     text-align: center;
+}
+
+.spawn-coords {
+    display: none;
+    position: absolute;
+    left: 1.25rem;
+    bottom: 0.4rem;
+    margin: 0;
+    max-width: min(58vw, 40rem);
+    font-size: 0.62rem;
+    line-height: 1.35;
+    font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+    color: var(--color-text-muted);
+    text-align: left;
+}
+
+@media (min-width: 768px) {
+    .spawn-coords {
+        display: block;
+    }
 }
 
 .hidden {

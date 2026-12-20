@@ -43,6 +43,17 @@ test.describe('school-3dgs-metaverse viewer', () => {
     await expect(frame.locator('.sse-loadingWrap')).toBeHidden();
   });
 
+  test('shows spawn coords on desktop only', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/school-3dgs-metaverse/');
+    await expect(page.locator('#spawn-coords')).toHaveText(
+      '位置 position: [0, 2, 0] / 向き target: [2, 2, 0] / 視野角 fov: 85',
+      { timeout: 5000 },
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#spawn-coords')).toBeHidden();
+  });
+
   test('top page main building card opens 3dgs without mode param', async ({ page }) => {
     await page.goto('/index.html#metaverse');
     const card = page.locator('.metaverse-card[onclick*="school-3dgs-metaverse"]');
