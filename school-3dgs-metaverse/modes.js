@@ -18,7 +18,7 @@ export const MODES = {
         budget: '4',
     },
     quality: {
-        label: '構成重視メタバース',
+        label: '本館メタバース',
         description: '細部の再現を優先します。データ量は多めですが、校舎の質感に近い体験です。',
         hint: '通信量の目安 約546MB（81タイル）・細部の再現を優先',
         content: '../data/ver03/lcc2-result/20261213matsuyamaminami-3.lcc2',
@@ -39,12 +39,11 @@ export function parseMode(raw) {
 }
 
 /**
- * URL パラメータから表示モードを解決する（未指定時は構成重視）
- * @param {string | null} raw
+ * 入場モード（構成重視のみ。URL の mode クエリは使わない）
  * @returns {ThreeDgsMode}
  */
-export function resolveMode(raw) {
-    return parseMode(raw) ?? DEFAULT_MODE;
+export function entryMode() {
+    return DEFAULT_MODE;
 }
 
 /**
@@ -56,8 +55,9 @@ export function buildViewerSrc(mode) {
     const params = new URLSearchParams({
         content: cfg.content,
         settings: cfg.settings,
-        poster: cfg.poster,
         lang: 'ja',
+        // 入場時のカメラ軌道アニメを再生しない（SuperSplat Viewer の公式フラグ）
+        noanim: '',
     });
     if (cfg.budget) {
         params.set('budget', cfg.budget);
