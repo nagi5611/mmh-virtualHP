@@ -271,6 +271,18 @@ a {
     background: #0a0f0e;
 }
 
+.viewer-shell--gated {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.viewer-shell:not(.viewer-shell--gated) {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.45s ease;
+}
+
 .viewer-shell .site-header {
     flex-shrink: 0;
 }

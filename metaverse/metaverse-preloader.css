@@ -1,0 +1,195 @@
+/* 他メタバースページと共通の DNA 型サイトプリローダー */
+.mv-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #0a0a0a 0%, #000000 100%);
+    transition: opacity 0.35s ease;
+}
+
+.mv-preloader.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mv-preloader__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 100px;
+}
+
+.mv-preloader__logo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mv-preloader__logo-text {
+    font-size: 48px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    position: relative;
+    z-index: 2;
+}
+
+.mv-preloader__rotating-line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    border: 2px solid transparent;
+    border-top: 2px solid #ff6b9d;
+    border-right: 2px solid #2da597;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: mv-preloader-rotate-line 2s linear infinite;
+}
+
+.mv-preloader__load-bar {
+    position: relative;
+    width: min(400px, 90vw);
+    height: 60px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 30px;
+    overflow: visible;
+}
+
+.mv-preloader__ball {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+}
+
+.mv-preloader__ball--red {
+    background: #ff6b9d;
+    box-shadow: 0 0 15px #ff6b9d, 0 0 25px rgba(255, 107, 157, 0.5);
+}
+
+.mv-preloader__ball--blue {
+    background: #2da597;
+    box-shadow: 0 0 15px #2da597, 0 0 25px rgba(45, 165, 151, 0.5);
+}
+
+.mv-preloader__trail-point {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: opacity 0.5s linear, transform 0.5s linear;
+    z-index: 1;
+    opacity: 0.8;
+}
+
+.mv-preloader__trail-point--red {
+    background: rgba(255, 107, 157, 0.7);
+    box-shadow: 0 0 6px rgba(255, 107, 157, 0.5);
+}
+
+.mv-preloader__trail-point--blue {
+    background: rgba(45, 165, 151, 0.7);
+    box-shadow: 0 0 6px rgba(45, 165, 151, 0.5);
+}
+
+.mv-preloader__trail-point.is-fade-out {
+    opacity: 0;
+    transform: scale(0.3);
+}
+
+.mv-preloader__percent {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 20px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.mv-preloader__status {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 15px;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.mv-preloader__bg {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255, 107, 157, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(45, 165, 151, 0.1) 0%, transparent 50%);
+    animation: mv-preloader-bg-shift 8s ease-in-out infinite;
+}
+
+.mv-preloader__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: mv-preloader-grid-move 10s linear infinite;
+}
+
+@keyframes mv-preloader-rotate-line {
+    0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+@keyframes mv-preloader-bg-shift {
+    0%,
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+    50% {
+        transform: rotate(180deg) scale(1.1);
+    }
+}
+
+@keyframes mv-preloader-grid-move {
+    0% {
+        transform: translate(0, 0);
+    }
+    100% {
+        transform: translate(50px, 50px);
+    }
+}
+
+@media (max-width: 480px) {
+    .mv-preloader__logo-text {
+        font-size: 32px;
+    }
+
+    .mv-preloader__rotating-line {
+        width: 150px;
+        height: 150px;
+    }
+
+    .mv-preloader__load-bar {
+        height: 50px;
+    }
+
+    .mv-preloader__ball {
+        width: 10px;
+        height: 10px;
+    }
+}

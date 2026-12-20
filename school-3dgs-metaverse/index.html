@@ -4,10 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3DGS 校舎メタバース - 松山南高校ばーちゃるず</title>
+    <link rel="stylesheet" href="../metaverse/metaverse-preloader.css">
     <link rel="stylesheet" href="./shell.css">
 </head>
 <body class="shell-body">
-    <div id="viewer-view" class="viewer-shell">
+    <div class="mv-preloader" id="preloader" data-duration-ms="3000">
+        <div class="mv-preloader__bg" aria-hidden="true"></div>
+        <div class="mv-preloader__grid" aria-hidden="true"></div>
+        <div class="mv-preloader__content">
+            <div class="mv-preloader__logo">
+                <div class="mv-preloader__logo-text">ばーちゃるず</div>
+                <div class="mv-preloader__rotating-line" aria-hidden="true"></div>
+            </div>
+            <div class="mv-preloader__load-bar">
+                <div class="mv-preloader__ball mv-preloader__ball--red"></div>
+                <div class="mv-preloader__ball mv-preloader__ball--blue"></div>
+            </div>
+            <div class="mv-preloader__percent">0%</div>
+            <p class="mv-preloader__status">モデルをダウンロード中...</p>
+        </div>
+    </div>
+
+    <div id="viewer-view" class="viewer-shell viewer-shell--gated">
         <header class="site-header">
             <div class="site-header__inner">
                 <a href="../index.html#metaverse">← メタバース一覧</a>
@@ -23,6 +41,7 @@
 
     <script type="module">
         import { MODES, DEFAULT_MODE, buildViewerSrc } from './modes.js';
+        import { startMetaversePreloader } from '../metaverse/metaverse-preloader.js';
 
         if (window.location.search) {
             const cleanUrl = new URL(window.location.href);
@@ -31,10 +50,15 @@
         }
 
         const mode = DEFAULT_MODE;
+        const viewerView = document.getElementById('viewer-view');
         const frameWrap = document.getElementById('viewer-frame-wrap');
         const modeLabel = document.getElementById('viewer-mode-label');
+        const preloaderRoot = document.getElementById('preloader');
+        const durationMs = Number(preloaderRoot?.dataset.durationMs) || 3000;
 
         modeLabel.textContent = MODES[mode].label;
+        document.title = `${MODES[mode].label} - 松山南高校ばーちゃるず`;
+
         const frame = document.createElement('iframe');
         frame.id = 'viewer-frame';
         frame.title = '3D Gaussian Splatting ビューア';
@@ -51,7 +75,15 @@
             doc.head.appendChild(style);
         });
         frameWrap.replaceChildren(frame);
-        document.title = `${MODES[mode].label} - 松山南高校ばーちゃるず`;
+
+        startMetaversePreloader({
+            root: preloaderRoot,
+            durationMs,
+            statusText: 'モデルをダウンロード中...',
+            onFinished: () => {
+                viewerView?.classList.remove('viewer-shell--gated');
+            },
+        });
     </script>
 </body>
 </html>
