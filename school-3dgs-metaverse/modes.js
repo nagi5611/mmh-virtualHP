@@ -23,7 +23,7 @@ export const MODES = {
         hint: '通信量の目安 約546MB（81タイル）・細部の再現を優先',
         content: '../data/ver03/lcc2-result/20261213matsuyamaminami-3.lcc2',
         settings: '../settings-quality.json',
-        poster: 'https://mmh-virtual.jp/images/%E6%A0%A1%E8%88%8E%E5%85%A8%E4%BD%93.png',
+        poster: 'https://mmh-virtual.jp/images/honkan-metaverse-thumb.jpg',
     },
 };
 

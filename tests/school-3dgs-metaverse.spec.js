@@ -78,6 +78,7 @@ test.describe('school-3dgs-metaverse viewer', () => {
   test('top page main building card opens 3dgs without mode param', async ({ page }) => {
     await page.goto('/index.html#metaverse');
     const card = page.locator('.metaverse-card[onclick*="school-3dgs-metaverse"]');
+    await expect(card.locator('img')).toHaveAttribute('src', /honkan-metaverse-thumb\.jpg/);
     await card.scrollIntoViewIfNeeded();
     await card.click();
     await expect(page).toHaveURL(/\/school-3dgs-metaverse\/?$/);
