@@ -1,26 +1,23 @@
-// 3DGS 校舎: モード選択とビューア遷移（LCC2 本体は配置しない）
+// 3DGS 校舎: 構成重視デフォルトとビューア遷移（LCC2 本体は配置しない）
 import { test, expect } from '@playwright/test';
 
-test.describe('school-3dgs-metaverse chooser', () => {
-  test('shows two mode cards on entry', async ({ page }) => {
+test.describe('school-3dgs-metaverse viewer', () => {
+  test('opens quality viewer by default without chooser', async ({ page }) => {
     await page.goto('/school-3dgs-metaverse/');
-    await expect(page.getByRole('heading', { name: '表示モードを選んでください' })).toBeVisible();
-    await expect(page.locator('#hop-quality')).toBeVisible();
-    await expect(page.locator('#hop-light')).toBeVisible();
-    await page.locator('#hop-light').click();
-    await expect(page.locator('#hop-light')).toHaveAttribute('aria-selected', 'true');
-    await page.locator('#hop-enter').click();
-    await expect(page).toHaveURL(/mode=light/);
+    await expect(page.locator('#viewer-view')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '表示モードを選んでください' })).toHaveCount(0);
+    await expect(page.locator('#viewer-mode-label')).toHaveText('構成重視メタバース');
+    const src = await page.locator('#viewer-frame').getAttribute('src');
+    expect(src).toContain('viewer/index.html');
+    expect(decodeURIComponent(src)).toContain('matsuyamaminami-3.lcc2');
   });
 
   test('quality mode opens viewer shell with iframe', async ({ page }) => {
     await page.goto('/school-3dgs-metaverse/index.html?mode=quality');
-    await expect(page.locator('#chooser-view')).toBeHidden();
     await expect(page.locator('#viewer-view')).toBeVisible();
     await expect(page.locator('#viewer-mode-label')).toHaveText('構成重視メタバース');
     const src = await page.locator('#viewer-frame').getAttribute('src');
     expect(src).toContain('viewer/index.html');
-    expect(src).not.toContain('mode=quality');
     expect(decodeURIComponent(src)).toContain('matsuyamaminami-3.lcc2');
   });
 
@@ -31,11 +28,13 @@ test.describe('school-3dgs-metaverse chooser', () => {
     expect(decodeURIComponent(src)).toContain('budget=4');
   });
 
-  test('top page links to 3dgs entry', async ({ page }) => {
+  test('top page main building card opens 3dgs quality viewer', async ({ page }) => {
     await page.goto('/index.html#metaverse');
-    const card = page.locator('#metaverse .metaverse-card', { hasText: '3D Gaussian Splatting' });
+    const card = page.locator('.metaverse-card[onclick*="school-3dgs-metaverse"]');
+    await card.scrollIntoViewIfNeeded();
     await expect(card).toBeVisible();
     await card.click();
-    await expect(page).toHaveURL(/school-3dgs-metaverse\/?/);
+    await expect(page).toHaveURL(/school-3dgs-metaverse\/.*mode=quality/);
+    await expect(page.locator('#viewer-frame')).toBeVisible();
   });
 });

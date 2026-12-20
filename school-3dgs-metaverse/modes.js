@@ -1,5 +1,8 @@
 /** @typedef {'light' | 'quality'} ThreeDgsMode */
 
+/** @type {ThreeDgsMode} 入場時の既定モード（構成重視） */
+export const DEFAULT_MODE = 'quality';
+
 /** @type {ThreeDgsMode[]} ホップ選択の表示順（左→右） */
 export const MODE_ORDER = ['quality', 'light'];
 
@@ -33,6 +36,15 @@ export function parseMode(raw) {
         return raw;
     }
     return null;
+}
+
+/**
+ * URL パラメータから表示モードを解決する（未指定時は構成重視）
+ * @param {string | null} raw
+ * @returns {ThreeDgsMode}
+ */
+export function resolveMode(raw) {
+    return parseMode(raw) ?? DEFAULT_MODE;
 }
 
 /**
