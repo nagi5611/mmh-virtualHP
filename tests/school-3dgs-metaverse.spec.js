@@ -6,7 +6,7 @@ test.describe('school-3dgs-metaverse viewer', () => {
     await page.goto('/school-3dgs-metaverse/');
     await expect(page).toHaveURL(/\/school-3dgs-metaverse\/?$/);
     await expect(page.locator('#viewer-mode-label')).toHaveText('本館メタバース');
-    await expect(page.locator('.attribution')).toHaveText('大川義賢様の協力によりメタバースを作成しました');
+    await expect(page.locator('.attribution')).toHaveText('大川技研様の協力によりメタバースを作成しました');
     const src = await page.locator('#viewer-frame').getAttribute('src');
     expect(src).toContain('viewer/index.html');
     expect(src).toContain('noanim');
@@ -43,12 +43,33 @@ test.describe('school-3dgs-metaverse viewer', () => {
     await expect(frame.locator('.sse-loadingWrap')).toBeHidden();
   });
 
-  test('shows spawn coords on desktop only', async ({ page }) => {
+  test('shows live camera coords on desktop only', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/school-3dgs-metaverse/');
+    await page.waitForTimeout(3500);
+    await expect(page.locator('#spawn-coords')).toBeVisible();
+
+    await page.evaluate(() => {
+      const frame = document.getElementById('viewer-frame');
+      const win = frame?.contentWindow;
+      if (!win) {
+        return;
+      }
+      const mockCam = {
+        getPosition: () => ({ x: 1, y: 2, z: 3 }),
+        forward: { x: 0, y: 0, z: 1 },
+        camera: { fov: 85 },
+      };
+      win.app = {
+        root: {
+          findComponent: (type) => (type === 'camera' ? { entity: mockCam } : null),
+        },
+      };
+    });
+
     await expect(page.locator('#spawn-coords')).toHaveText(
-      '位置 position: [0, 2, 0] / 向き target: [2, 2, 0] / 視野角 fov: 85',
-      { timeout: 5000 },
+      '位置 position: [1.00, 2.00, 3.00] / 向き target: [1.00, 2.00, 5.00] / 視野角 fov: 85.0',
+      { timeout: 3000 },
     );
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('#spawn-coords')).toBeHidden();
