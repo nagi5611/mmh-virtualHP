@@ -7,65 +7,10 @@
     <link rel="stylesheet" href="./shell.css">
 </head>
 <body class="shell-body">
-    <div id="chooser-view">
+    <div id="viewer-view" class="viewer-shell">
         <header class="site-header">
             <div class="site-header__inner">
                 <a href="../index.html#metaverse">← メタバース一覧</a>
-                <span class="site-header__title">3DGS 校舎</span>
-                <a href="../index.html">ホーム</a>
-            </div>
-        </header>
-
-        <div class="chooser-page">
-        <h1>表示モードを選んでください</h1>
-        <p class="lead">
-            LCC2 形式の 3D Gaussian Splatting データを、ブラウザ上で探索します。
-            下のホップ（2地点）でモードを選んでから入場してください。
-        </p>
-
-        <div class="hop-picker" id="hop-picker" role="group" aria-label="表示モードの選択">
-            <div class="hop-rail">
-                <button
-                    type="button"
-                    class="hop-node is-selected"
-                    id="hop-quality"
-                    data-hop-mode="quality"
-                    aria-selected="true"
-                >
-                    <span class="hop-node__marker" aria-hidden="true">01</span>
-                    <span class="hop-node__label">構成重視</span>
-                </button>
-                <button
-                    type="button"
-                    class="hop-node"
-                    id="hop-light"
-                    data-hop-mode="light"
-                    aria-selected="false"
-                >
-                    <span class="hop-node__marker" aria-hidden="true">02</span>
-                    <span class="hop-node__label">軽量化</span>
-                </button>
-            </div>
-
-            <article class="hop-detail" aria-live="polite">
-                <h2 id="hop-detail-title">構成重視メタバース</h2>
-                <p id="hop-detail-body"></p>
-                <span class="hint" id="hop-detail-hint"></span>
-            </article>
-
-            <button type="button" class="hop-enter" id="hop-enter">構成重視メタバースで入る →</button>
-        </div>
-
-        <p class="chooser-note">
-            データ配置形式: Data Organization Format originated from XGRIDS
-        </p>
-        </div>
-    </div>
-
-    <div id="viewer-view" class="viewer-shell hidden" hidden>
-        <header class="site-header">
-            <div class="site-header__inner">
-                <a href="index.html">← モードを選び直す</a>
                 <span class="site-header__title" id="viewer-mode-label"></span>
                 <a href="../index.html">ホーム</a>
             </div>
@@ -77,37 +22,21 @@
     </div>
 
     <script type="module">
-        import { MODES, parseMode, buildViewerSrc } from './modes.js';
-        import { initModeHopPicker } from './chooser.js';
+        import { MODES, resolveMode, buildViewerSrc } from './modes.js';
 
         const params = new URLSearchParams(window.location.search);
-        const mode = parseMode(params.get('mode'));
-        const chooser = document.getElementById('chooser-view');
-        const viewer = document.getElementById('viewer-view');
+        const mode = resolveMode(params.get('mode'));
         const frameWrap = document.getElementById('viewer-frame-wrap');
         const modeLabel = document.getElementById('viewer-mode-label');
-        const hopPicker = document.getElementById('hop-picker');
 
-        if (!mode) {
-            chooser.classList.remove('hidden');
-            viewer.classList.add('hidden');
-            viewer.hidden = true;
-            if (hopPicker) {
-                initModeHopPicker(hopPicker);
-            }
-        } else {
-            chooser.classList.add('hidden');
-            viewer.classList.remove('hidden');
-            viewer.hidden = false;
-            modeLabel.textContent = MODES[mode].label;
-            const frame = document.createElement('iframe');
-            frame.id = 'viewer-frame';
-            frame.title = '3D Gaussian Splatting ビューア';
-            frame.setAttribute('allow', 'fullscreen; xr-spatial-tracking');
-            frame.src = buildViewerSrc(mode);
-            frameWrap.replaceChildren(frame);
-            document.title = `${MODES[mode].label} - 松山南高校ばーちゃるず`;
-        }
+        modeLabel.textContent = MODES[mode].label;
+        const frame = document.createElement('iframe');
+        frame.id = 'viewer-frame';
+        frame.title = '3D Gaussian Splatting ビューア';
+        frame.setAttribute('allow', 'fullscreen; xr-spatial-tracking');
+        frame.src = buildViewerSrc(mode);
+        frameWrap.replaceChildren(frame);
+        document.title = `${MODES[mode].label} - 松山南高校ばーちゃるず`;
     </script>
 </body>
 </html>
