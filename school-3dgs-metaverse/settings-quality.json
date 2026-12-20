@@ -28,8 +28,8 @@
   "cameras": [
     {
       "initial": {
-        "position": [0, 2, 0],
-        "target": [2, 2, 0],
+        "position": [-7.56, 5.04, 29.11],
+        "target": [-9.18, 4.96, 27.94],
         "fov": 85
       }
     }
